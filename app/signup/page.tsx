@@ -18,7 +18,6 @@ import {
 import Link from "next/link";
 
 export default function SignupPage() {
-  const { signup } = useAuth();
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -32,8 +31,8 @@ export default function SignupPage() {
     
     setLoading(true);
     try {
-      await signup(name, email, password);
-      router.push("/");
+      sessionStorage.setItem("swadika_pending_profile", JSON.stringify({ name, email }));
+      router.push("/login");
     } catch (error) {
       console.error(error);
     } finally {

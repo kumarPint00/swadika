@@ -1,62 +1,52 @@
-// Favorites Context
 "use client";
-import { createContext, useContext, useState, ReactNode, useEffect } from "react";
-import { useAuth } from "./AuthContext";
-import { useToast } from "./ToastContext";
 
-interface FavoritesContextType {
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
+
+type FavoritesContextType = {
   favorites: string[];
-  toggleFavorite: (dishId: string) => void;
+  toggleFavorite: (dishId: string) => Promise<void>;
   isFavorite: (dishId: string) => boolean;
+};
+
+const FavoritesContext = createContext<FavoritesContextType | null>(null);
+
+export function FavoritesProvider({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated } = useAuth();
+  const { success } = useToast();
+  const [favorites, setFavorites] = useState<string[]>([]);
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setFavorites([]);
+      return;
+    }
+    fetch("/api/favorites")
+      .then((response) => response.json())
+      .then((payload) => setFavorites(payload.favorites ?? []));
+  }, [isAuthenticated]);
+  const toggleFavorite = useCallback(async (dishId: string) => {
+    if (!isAuthenticated) throw new Error("Sign in to save favorites.");
+    const favorite = !favorites.includes(dishId);
+    const response = await fetch("/api/favorites", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ menuItemId: dishId, favorite }),
+    });
+    if (!response.ok) throw new Error("Unable to update favorite.");
+    setFavorites((current) => favorite ? [...current, dishId] : current.filter((id) => id !== dishId));
+    success(favorite ? "Added to favorites" : "Removed from favorites");
+  }, [favorites, isAuthenticated, success]);
+  const value = useMemo(() => ({
+    favorites,
+    toggleFavorite,
+    isFavorite: (dishId: string) => favorites.includes(dishId),
+  }), [favorites, toggleFavorite]);
+  return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
 }
 
-const FavoritesContext = createContext<FavoritesContextType>({
-  favorites: [],
-  toggleFavorite: () => {},
-  isFavorite: () => false,
-});
-
-export const useFavorites = () => useContext(FavoritesContext);
-
-export function FavoritesProvider({ children }: { children: ReactNode }) {
-  const [favorites, setFavorites] = useState<string[]>([]);
-  const { isAuthenticated, user } = useAuth();
-  const { success } = useToast();
-
-  useEffect(() => {
-    if (isAuthenticated && user) {
-      const saved = localStorage.getItem(`swadika_favorites_${user.id}`);
-      if (saved) {
-        setFavorites(JSON.parse(saved));
-      }
-    }
-  }, [isAuthenticated, user]);
-
-  useEffect(() => {
-    if (isAuthenticated && user && favorites.length > 0) {
-      localStorage.setItem(`swadika_favorites_${user.id}`, JSON.stringify(favorites));
-    }
-  }, [favorites, isAuthenticated, user]);
-
-  const toggleFavorite = (dishId: string) => {
-    setFavorites((prev) => {
-      if (prev.includes(dishId)) {
-        success("Removed from favorites");
-        return prev.filter((id) => id !== dishId);
-      } else {
-        success("Added to favorites ❤️");
-        return [...prev, dishId];
-      }
-    });
-  };
-
-  const isFavorite = (dishId: string) => {
-    return favorites.includes(dishId);
-  };
-
-  return (
-    <FavoritesContext.Provider value={{ favorites, toggleFavorite, isFavorite }}>
-      {children}
-    </FavoritesContext.Provider>
-  );
+export function useFavorites() {
+  const context = useContext(FavoritesContext);
+  if (!context) throw new Error("useFavorites must be used inside FavoritesProvider");
+  return context;
 }

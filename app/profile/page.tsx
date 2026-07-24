@@ -98,9 +98,12 @@ export default function ProfilePage() {
     Platinum: { discount: "15%", freeDelivery: "All orders", points: "2x" },
   };
 
-  const currentTier: keyof typeof tierBenefits = (user?.tier && (user.tier in tierBenefits)) 
-    ? (user.tier as keyof typeof tierBenefits) 
-    : "Silver";
+  const currentTier: keyof typeof tierBenefits =
+    (user?.rewardsBalance ?? 0) >= 1500
+      ? "Platinum"
+      : (user?.rewardsBalance ?? 0) >= 500
+        ? "Gold"
+        : "Silver";
 
   if (!isAuthenticated) {
     if (typeof window !== "undefined") {
@@ -178,7 +181,7 @@ export default function ProfilePage() {
                     }}
                   />
                   <Chip
-                    label={`🎯 ${user?.rewards || 0} Points`}
+                    label={`🎯 ${user?.rewardsBalance || 0} Points`}
                     sx={{ 
                       bgcolor: "rgba(255, 255, 255, 0.2)", 
                       color: "#fff",
@@ -531,7 +534,7 @@ export default function ProfilePage() {
                   </MotionBox>
                   <Box>
                     <Typography variant="h3" sx={{ fontWeight: 800 }}>
-                      {user?.rewards || 0}
+                      {user?.rewardsBalance || 0}
                     </Typography>
                     <Typography variant="body1" sx={{ opacity: 0.95 }}>Reward Points</Typography>
                   </Box>

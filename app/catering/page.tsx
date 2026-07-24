@@ -48,9 +48,25 @@ export default function CateringPage() {
     message: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Catering inquiry:", formData);
+    const response = await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "catering",
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message,
+        eventDate: formData.date,
+        guests: formData.guests,
+        eventType: formData.event,
+      }),
+    });
+    if (response.ok) {
+      setFormData({ name: "", email: "", phone: "", date: "", guests: "", event: "", message: "" });
+    }
   };
 
   return (

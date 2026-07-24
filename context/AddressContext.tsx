@@ -1,7 +1,8 @@
-// Address Management Context
 "use client";
-import { createContext, useContext, useState, ReactNode, useEffect } from "react";
-import { useToast } from "./ToastContext";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 
 export interface Address {
   id: string;
@@ -15,99 +16,142 @@ export interface Address {
   landmark?: string;
   isDefault?: boolean;
   type: "home" | "work" | "other";
+  latitude?: number;
+  longitude?: number;
 }
 
-interface AddressContextType {
+type AddressContextType = {
   addresses: Address[];
   defaultAddress: Address | null;
-  addAddress: (address: Omit<Address, "id">) => void;
-  updateAddress: (id: string, address: Partial<Address>) => void;
-  deleteAddress: (id: string) => void;
-  setDefaultAddress: (id: string) => void;
+  loading: boolean;
+  addAddress: (address: Omit<Address, "id">) => Promise<void>;
+  updateAddress: (id: string, address: Partial<Address>) => Promise<void>;
+  deleteAddress: (id: string) => Promise<void>;
+  setDefaultAddress: (id: string) => Promise<void>;
+  refresh: () => Promise<void>;
+};
+
+const AddressContext = createContext<AddressContextType | null>(null);
+
+function fromApi(input: Record<string, unknown>): Address {
+  return {
+    id: String(input.id),
+    name: String(input.recipientName ?? ""),
+    phone: String(input.phone ?? ""),
+    addressLine1: String(input.line1 ?? ""),
+    addressLine2: input.line2 ? String(input.line2) : undefined,
+    city: String(input.city ?? ""),
+    state: String(input.state ?? ""),
+    pincode: String(input.pincode ?? ""),
+    landmark: input.landmark ? String(input.landmark) : undefined,
+    isDefault: Boolean(input.isDefault),
+    type: (input.label as Address["type"]) || "home",
+    latitude: input.latitude as number | undefined,
+    longitude: input.longitude as number | undefined,
+  };
 }
 
-const AddressContext = createContext<AddressContextType>({
-  addresses: [],
-  defaultAddress: null,
-  addAddress: () => {},
-  updateAddress: () => {},
-  deleteAddress: () => {},
-  setDefaultAddress: () => {},
-});
-
-export const useAddresses = () => useContext(AddressContext);
-
-export function AddressProvider({ children }: { children: ReactNode }) {
+export function AddressProvider({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated } = useAuth();
+  const { success } = useToast();
   const [addresses, setAddresses] = useState<Address[]>([]);
-  const { success, error } = useToast();
+  const [loading, setLoading] = useState(false);
+
+  const refresh = useCallback(async () => {
+    if (!isAuthenticated) {
+      setAddresses([]);
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch("/api/addresses", { cache: "no-store" });
+      if (response.ok) {
+        const payload = await response.json();
+        setAddresses(payload.addresses.map(fromApi));
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("swadika_addresses");
-    if (saved) {
-      setAddresses(JSON.parse(saved));
-    }
+    void refresh();
+  }, [refresh]);
+
+  const addAddress = useCallback(
+    async (address: Omit<Address, "id">) => {
+      const response = await fetch("/api/addresses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          label: address.type,
+          recipientName: address.name,
+          phone: address.phone.startsWith("+91") ? address.phone : `+91${address.phone}`,
+          line1: address.addressLine1,
+          line2: address.addressLine2,
+          city: address.city,
+          state: address.state,
+          pincode: address.pincode,
+          landmark: address.landmark,
+          isDefault: address.isDefault,
+          latitude: address.latitude,
+          longitude: address.longitude,
+        }),
+      });
+      if (!response.ok) throw new Error("Unable to save address.");
+      await refresh();
+      success("Address saved");
+    },
+    [refresh, success],
+  );
+
+  const updateAddress = useCallback(async () => {
+    throw new Error("Address editing is not available yet. Delete and add the address again.");
   }, []);
 
-  useEffect(() => {
-    if (addresses.length > 0) {
-      localStorage.setItem("swadika_addresses", JSON.stringify(addresses));
-    }
-  }, [addresses]);
-
-  const defaultAddress = addresses.find((addr) => addr.isDefault) || addresses[0] || null;
-
-  const addAddress = (address: Omit<Address, "id">) => {
-    const newAddress: Address = {
-      ...address,
-      id: `ADDR${Date.now()}`,
-      isDefault: addresses.length === 0 ? true : (address.isDefault || false),
-    };
-
-    if (newAddress.isDefault) {
-      setAddresses((prev) =>
-        [...prev.map((addr) => ({ ...addr, isDefault: false })), newAddress]
-      );
-    } else {
-      setAddresses((prev) => [...prev, newAddress]);
-    }
-
-    success("Address added successfully!");
-  };
-
-  const updateAddress = (id: string, updates: Partial<Address>) => {
-    setAddresses((prev) =>
-      prev.map((addr) => (addr.id === id ? { ...addr, ...updates } : addr))
-    );
-    success("Address updated!");
-  };
-
-  const deleteAddress = (id: string) => {
-    setAddresses((prev) => prev.filter((addr) => addr.id !== id));
-    success("Address deleted");
-  };
-
-  const setDefaultAddress = (id: string) => {
-    setAddresses((prev) =>
-      prev.map((addr) => ({
-        ...addr,
-        isDefault: addr.id === id,
-      }))
-    );
-    success("Default address updated");
-  };
-
-  return (
-    <AddressContext.Provider
-      value={{
-        addresses,
-        defaultAddress,
-        addAddress,
-        updateAddress,
-        deleteAddress,
-        setDefaultAddress,
-      }}
-    >
-      {children}
-    </AddressContext.Provider>
+  const deleteAddress = useCallback(
+    async (id: string) => {
+      const response = await fetch(`/api/addresses/${id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Unable to delete address.");
+      await refresh();
+      success("Address deleted");
+    },
+    [refresh, success],
   );
+
+  const setDefaultAddress = useCallback(async () => {
+    throw new Error("Default address changes are saved when an address is edited.");
+  }, []);
+
+  const defaultAddress = addresses.find((address) => address.isDefault) ?? addresses[0] ?? null;
+  const value = useMemo(
+    () => ({
+      addresses,
+      defaultAddress,
+      loading,
+      addAddress,
+      updateAddress,
+      deleteAddress,
+      setDefaultAddress,
+      refresh,
+    }),
+    [
+      addresses,
+      defaultAddress,
+      loading,
+      addAddress,
+      updateAddress,
+      deleteAddress,
+      setDefaultAddress,
+      refresh,
+    ],
+  );
+
+  return <AddressContext.Provider value={value}>{children}</AddressContext.Provider>;
+}
+
+export function useAddresses() {
+  const context = useContext(AddressContext);
+  if (!context) throw new Error("useAddresses must be used inside AddressProvider");
+  return context;
 }

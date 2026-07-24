@@ -1,27 +1,44 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { verifyPaymentAPI } from '@/lib/services/paymentService';
-import { updateOrderStatusAPI } from '@/lib/services/orderService';
+import { z } from "zod";
+import { getAdminDb } from "@/lib/firebase/admin";
+import { ApiException, apiError, noStoreJson } from "@/lib/server/api";
+import { requireSession } from "@/lib/server/auth";
+import { verifyRazorpaySignature } from "@/lib/server/commerce";
+import { confirmPaidOrder } from "@/lib/server/orders";
+import type { Order } from "@/lib/types/commerce";
 
-export async function POST(request: NextRequest) {
+const schema = z.object({
+  orderId: z.string(),
+  razorpayOrderId: z.string(),
+  razorpayPaymentId: z.string(),
+  razorpaySignature: z.string(),
+});
+
+export async function POST(request: Request) {
   try {
-    const { razorpayOrderId, razorpayPaymentId, razorpaySignature, orderId } = await request.json();
-
-    const isValid = verifyPaymentAPI(razorpayOrderId, razorpayPaymentId, razorpaySignature);
-
-    if (!isValid) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid payment signature' },
-        { status: 400 }
-      );
+    const token = await requireSession();
+    const input = schema.parse(await request.json());
+    const orderSnapshot = await getAdminDb().collection("orders").doc(input.orderId).get();
+    const order = orderSnapshot.data() as Order | undefined;
+    if (!order || order.userId !== token.uid) {
+      throw new ApiException(404, "ORDER_NOT_FOUND", "Order not found.");
     }
-
-    // Update order status to confirmed
-    if (orderId) {
-      updateOrderStatusAPI(orderId, 'confirmed', 'Payment verified successfully');
+    if (
+      !verifyRazorpaySignature({
+        razorpayOrderId: input.razorpayOrderId,
+        razorpayPaymentId: input.razorpayPaymentId,
+        signature: input.razorpaySignature,
+      })
+    ) {
+      throw new ApiException(400, "INVALID_PAYMENT_SIGNATURE", "Payment verification failed.");
     }
-
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    await confirmPaidOrder({
+      orderId: order.id,
+      razorpayOrderId: input.razorpayOrderId,
+      razorpayPaymentId: input.razorpayPaymentId,
+      actorId: token.uid,
+    });
+    return noStoreJson({ ok: true, orderId: order.id });
+  } catch (error) {
+    return apiError(error);
   }
 }

@@ -1,354 +1,174 @@
-// Order History & Tracking Page
 "use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
+  Alert,
   Box,
-  Container,
-  Typography,
+  Button,
   Card,
   CardContent,
-  Grid,
   Chip,
-  Button,
-  Stepper,
-  Step,
-  StepLabel,
+  CircularProgress,
+  Container,
   Divider,
-  Avatar,
   LinearProgress,
   Stack,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
+  Typography,
 } from "@mui/material";
-import {
-  CheckCircle,
-  LocalShipping,
-  Restaurant,
-  HourglassEmpty,
-  Phone,
-  DirectionsBike,
-  Cancel,
-  Replay,
-  Download,
-} from "@mui/icons-material";
-import { motion, AnimatePresence } from "framer-motion";
-import { useOrders } from "@/context/OrderContext";
+import { LocalShipping, Refresh, Replay } from "@mui/icons-material";
+import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
-import { useToast } from "@/context/ToastContext";
-import { useState } from "react";
-import Link from "next/link";
+import type { Order } from "@/lib/types/commerce";
 
-const MotionBox = motion(Box);
-const MotionCard = motion(Card);
+const statusOrder = [
+  "payment_pending",
+  "confirmed",
+  "preparing",
+  "ready",
+  "dispatching",
+  "dispatched",
+  "delivered",
+];
 
-const statusConfig = {
-  pending: { icon: <HourglassEmpty />, color: "#FFB300", label: "Order Placed" },
-  confirmed: { icon: <CheckCircle />, color: "#00C853", label: "Confirmed" },
-  preparing: { icon: <Restaurant />, color: "#FF6B35", label: "Preparing" },
-  "out-for-delivery": { icon: <LocalShipping />, color: "#6A0572", label: "Out for Delivery" },
-  delivered: { icon: <CheckCircle />, color: "#00C853", label: "Delivered" },
-  cancelled: { icon: <Cancel />, color: "#D32F2F", label: "Cancelled" },
-};
+function rupees(paise: number) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+  }).format(paise / 100);
+}
 
 export default function OrdersPage() {
-  const { orders, activeOrder, trackOrder, cancelOrder } = useOrders();
-  const { add, clear } = useCart();
-  const { success } = useToast();
-  const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
+  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { add } = useCart();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const reorderItems = (orderId: string) => {
-    const order = orders.find((o) => o.id === orderId);
-    if (order) {
-      clear();
-      order.items.forEach((item) => add(item));
-      success("Items added to cart! 🛒");
+  const refresh = useCallback(async () => {
+    if (!isAuthenticated) return;
+    try {
+      const response = await fetch("/api/orders", { cache: "no-store" });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error?.message);
+      setOrders(payload.orders);
+      setError("");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to load orders.");
+    } finally {
+      setLoading(false);
     }
-  };
+  }, [isAuthenticated]);
 
-  const handleCancelOrder = (orderId: string) => {
-    cancelOrder(orderId);
-    setSelectedOrder(null);
-  };
+  useEffect(() => {
+    void refresh();
+    const interval = window.setInterval(refresh, 15000);
+    return () => window.clearInterval(interval);
+  }, [refresh]);
+
+  const activeOrder = useMemo(
+    () => orders.find((order) => !["delivered", "cancelled", "failed"].includes(order.status)),
+    [orders],
+  );
+
+  async function reorder(order: Order) {
+    for (const item of order.items) {
+      await add({
+        id: item.menuItemId,
+        name: item.name,
+        qty: item.quantity,
+        price: item.unitPricePaise / 100,
+        image: item.image,
+      });
+    }
+  }
+
+  if (!authLoading && !isAuthenticated) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 12, textAlign: "center" }}>
+        <Typography variant="h3" fontWeight={800} gutterBottom>Track your meals</Typography>
+        <Typography color="text.secondary" mb={4}>Sign in to see live kitchen and delivery updates.</Typography>
+        <Button component={Link} href="/login?next=/orders" variant="contained">Sign in with phone</Button>
+      </Container>
+    );
+  }
 
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: 8 }}>
-      <Container maxWidth="lg">
-        {/* Header */}
-        <MotionBox
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          sx={{ mb: 6, textAlign: "center" }}
-        >
-          <Typography variant="h2" sx={{ mb: 2, fontWeight: 800 }}>
-            My Orders
-          </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ fontSize: "1.1rem" }}>
-            Track your orders in real-time
-          </Typography>
-        </MotionBox>
-
-        {/* Active Order Highlight */}
-        {activeOrder && activeOrder.status !== "delivered" && activeOrder.status !== "cancelled" && (
-          <MotionCard
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            sx={{
-              mb: 4,
-              background: "linear-gradient(135deg, #FF6B35 0%, #6A0572 100%)",
-              color: "#fff",
-              p: 4,
-            }}
-          >
-            <Typography variant="h5" sx={{ mb: 3, fontWeight: 600 }}>
-              🔥 Active Order - {activeOrder.id}
-            </Typography>
-
-            {/* Progress Bar */}
-            <Box sx={{ mb: 3 }}>
-              <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-                <Typography variant="body2">
-                  {statusConfig[activeOrder.status].label}
-                </Typography>
-                <Typography variant="body2">
-                  ETA: {activeOrder.estimatedDelivery.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
-                </Typography>
-              </Box>
-              <LinearProgress
-                variant="determinate"
-                value={
-                  activeOrder.status === "pending"
-                    ? 20
-                    : activeOrder.status === "confirmed"
-                    ? 40
-                    : activeOrder.status === "preparing"
-                    ? 60
-                    : activeOrder.status === "out-for-delivery"
-                    ? 80
-                    : 100
-                }
-                sx={{
-                  height: 8,
-                  borderRadius: 4,
-                  bgcolor: "rgba(255,255,255,0.3)",
-                  "& .MuiLinearProgress-bar": {
-                    bgcolor: "#fff",
-                  },
-                }}
-              />
-            </Box>
-
-            {/* Stepper */}
-            <Stepper
-              activeStep={
-                activeOrder.status === "pending"
-                  ? 0
-                  : activeOrder.status === "confirmed"
-                  ? 1
-                  : activeOrder.status === "preparing"
-                  ? 2
-                  : 3
-              }
-              sx={{
-                "& .MuiStepLabel-label": { color: "rgba(255,255,255,0.7)" },
-                "& .MuiStepLabel-label.Mui-active": { color: "#fff" },
-                "& .MuiStepLabel-label.Mui-completed": { color: "#fff" },
-                "& .MuiStepIcon-root": { color: "rgba(255,255,255,0.3)" },
-                "& .MuiStepIcon-root.Mui-active": { color: "#fff" },
-                "& .MuiStepIcon-root.Mui-completed": { color: "#00C853" },
-              }}
-            >
-              <Step>
-                <StepLabel>Confirmed</StepLabel>
-              </Step>
-              <Step>
-                <StepLabel>Preparing</StepLabel>
-              </Step>
-              <Step>
-                <StepLabel>Out for Delivery</StepLabel>
-              </Step>
-              <Step>
-                <StepLabel>Delivered</StepLabel>
-              </Step>
-            </Stepper>
-
-            {/* Delivery Partner */}
-            {activeOrder.deliveryPartner && (
-              <Box
-                sx={{
-                  mt: 3,
-                  p: 2,
-                  bgcolor: "rgba(255,255,255,0.15)",
-                  borderRadius: 2,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 2,
-                }}
-              >
-                <Avatar sx={{ bgcolor: "#fff", color: "#6A0572" }}>
-                  <DirectionsBike />
-                </Avatar>
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {activeOrder.deliveryPartner.name}
-                  </Typography>
-                  <Typography variant="caption">
-                    {activeOrder.deliveryPartner.vehicle}
-                  </Typography>
-                </Box>
-                <IconButton
-                  sx={{ bgcolor: "#fff", color: "#6A0572", "&:hover": { bgcolor: "rgba(255,255,255,0.9)" } }}
-                  href={`tel:${activeOrder.deliveryPartner.phone}`}
-                >
-                  <Phone />
-                </IconButton>
-              </Box>
-            )}
-          </MotionCard>
-        )}
-
-        {/* Orders List */}
-        {orders.length === 0 ? (
-          <MotionBox
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            sx={{ textAlign: "center", py: 10 }}
-          >
-            <Typography variant="h5" color="text.secondary" sx={{ mb: 3 }}>
-              No orders yet
-            </Typography>
-            <Button component={Link} href="/menu" variant="contained" size="large">
-              Start Ordering
-            </Button>
-          </MotionBox>
-        ) : (
-          <Grid container spacing={3}>
-            {orders.map((order, index) => (
-              <Grid size={{ xs: 12 }} key={order.id}>
-                <MotionCard
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ y: -4 }}
-                  elevation={0}
-                  sx={{ border: "1px solid", borderColor: "divider" }}
-                >
-                  <CardContent>
-                    <Grid container spacing={3}>
-                      {/* Order Info */}
-                      <Grid size={{ xs: 12, md: 8 }}>
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-                          <Typography variant="h6">Order #{order.id}</Typography>
-                          <Chip
-                            icon={statusConfig[order.status].icon}
-                            label={statusConfig[order.status].label}
-                            size="small"
-                            sx={{
-                              bgcolor: statusConfig[order.status].color,
-                              color: "#fff",
-                            }}
-                          />
-                        </Box>
-
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                          {order.createdAt.toLocaleDateString("en-IN", {
-                            day: "numeric",
-                            month: "long",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+    <Container maxWidth="md" sx={{ py: { xs: 5, md: 8 } }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={4}>
+        <Typography variant="h2" fontWeight={800}>Your orders</Typography>
+        <Button startIcon={<Refresh />} onClick={refresh}>Refresh</Button>
+      </Stack>
+      {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+      {loading ? (
+        <Box textAlign="center" py={10}><CircularProgress /></Box>
+      ) : !orders.length ? (
+        <Alert severity="info">
+          No orders yet. <Link href="/menu">Explore the menu</Link>.
+        </Alert>
+      ) : (
+        <Stack spacing={3}>
+          {orders.map((order) => {
+            const progress = Math.max(
+              5,
+              ((statusOrder.indexOf(order.status) + 1) / statusOrder.length) * 100,
+            );
+            return (
+              <Card key={order.id} variant={activeOrder?.id === order.id ? "elevation" : "outlined"}>
+                <CardContent>
+                  <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" gap={2}>
+                    <Box>
+                      <Typography variant="h5" fontWeight={800}>{order.orderNumber}</Typography>
+                      <Typography color="text.secondary">
+                        {new Date(order.createdAt).toLocaleString("en-IN")}
+                      </Typography>
+                    </Box>
+                    <Stack direction="row" gap={1} alignItems="center">
+                      <Chip
+                        color={order.status === "delivered" ? "success" : order.status === "failed" ? "error" : "primary"}
+                        label={order.status.replaceAll("_", " ")}
+                      />
+                      <Typography fontWeight={800}>{rupees(order.totals.totalPaise)}</Typography>
+                    </Stack>
+                  </Stack>
+                  {!["cancelled", "failed"].includes(order.status) && (
+                    <LinearProgress variant="determinate" value={progress} sx={{ my: 2, height: 8, borderRadius: 5 }} />
+                  )}
+                  <Stack divider={<Divider />}>
+                    {order.items.map((item) => (
+                      <Stack key={item.lineId} direction="row" justifyContent="space-between" py={1.5}>
+                        <Typography>{item.quantity} × {item.name}</Typography>
+                        <Typography>{rupees(item.unitPricePaise * item.quantity)}</Typography>
+                      </Stack>
+                    ))}
+                  </Stack>
+                  <Divider sx={{ my: 2 }} />
+                  <Stack spacing={1}>
+                    {order.timeline.slice(-3).map((entry) => (
+                      <Box key={`${entry.status}-${entry.at}`}>
+                        <Typography fontWeight={700}>{entry.message}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {new Date(entry.at).toLocaleTimeString("en-IN")}
                         </Typography>
-
-                        <Divider sx={{ my: 2 }} />
-
-                        {/* Items */}
-                        <Stack spacing={1}>
-                          {order.items.map((item) => (
-                            <Box
-                              key={item.id}
-                              sx={{ display: "flex", justifyContent: "space-between" }}
-                            >
-                              <Typography variant="body2">
-                                {item.qty}x {item.name}
-                              </Typography>
-                              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                ₹{item.price * item.qty}
-                              </Typography>
-                            </Box>
-                          ))}
-                        </Stack>
-
-                        <Divider sx={{ my: 2 }} />
-
-                        <Typography variant="h6" sx={{ textAlign: "right" }}>
-                          Total: ₹{order.total}
-                        </Typography>
-                      </Grid>
-
-                      {/* Actions */}
-                      <Grid size={{ xs: 12, md: 4 }}>
-                        <Stack spacing={2}>
-                          <Button
-                            fullWidth
-                            variant="outlined"
-                            startIcon={<Replay />}
-                            onClick={() => reorderItems(order.id)}
-                          >
-                            Reorder
-                          </Button>
-                          <Button
-                            fullWidth
-                            variant="outlined"
-                            startIcon={<Download />}
-                          >
-                            Invoice
-                          </Button>
-                          {order.status !== "delivered" && order.status !== "cancelled" && (
-                            <Button
-                              fullWidth
-                              variant="outlined"
-                              color="error"
-                              startIcon={<Cancel />}
-                              onClick={() => setSelectedOrder(order.id)}
-                            >
-                              Cancel Order
-                            </Button>
-                          )}
-                        </Stack>
-                      </Grid>
-                    </Grid>
-                  </CardContent>
-                </MotionCard>
-              </Grid>
-            ))}
-          </Grid>
-        )}
-
-        {/* Cancel Confirmation Dialog */}
-        <Dialog
-          open={Boolean(selectedOrder)}
-          onClose={() => setSelectedOrder(null)}
-        >
-          <DialogTitle>Cancel Order?</DialogTitle>
-          <DialogContent>
-            <Typography>
-              Are you sure you want to cancel this order? This action cannot be undone.
-            </Typography>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setSelectedOrder(null)}>No, Keep Order</Button>
-            <Button
-              onClick={() => selectedOrder && handleCancelOrder(selectedOrder)}
-              color="error"
-              variant="contained"
-            >
-              Yes, Cancel
-            </Button>
-          </DialogActions>
-        </Dialog>
-      </Container>
-    </Box>
+                      </Box>
+                    ))}
+                  </Stack>
+                  <Stack direction={{ xs: "column", sm: "row" }} gap={1.5} mt={3}>
+                    <Button startIcon={<Replay />} variant="outlined" onClick={() => reorder(order)}>
+                      Reorder
+                    </Button>
+                    {order.deliveryBookingId && (
+                      <Button startIcon={<LocalShipping />} variant="outlined">
+                        Delivery booked
+                      </Button>
+                    )}
+                  </Stack>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </Stack>
+      )}
+    </Container>
   );
 }

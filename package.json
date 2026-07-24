@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -14,33 +16,41 @@
     "@lottiefiles/react-lottie-player": "^3.6.0",
     "@mui/icons-material": "^7.1.1",
     "@mui/material": "^7.1.1",
-    "@next/mdx": "^15.3.3",
     "@react-google-maps/api": "^2.20.6",
-    "@sentry/nextjs": "^9.28.0",
+    "@sentry/nextjs": "^10.68.0",
     "@vercel/speed-insights": "^1.2.0",
     "dayjs": "^1.11.13",
     "firebase": "^11.9.1",
+    "firebase-admin": "^14.2.0",
     "framer-motion": "^12.16.0",
     "lottie-react": "^2.4.1",
-    "next": "15.3.3",
-    "next-mdx-remote": "^5.0.0",
-    "next-pwa": "^5.6.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "next": "^16.1.6",
+    "postcss": "^8.5.22",
+    "razorpay": "^2.9.8",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
     "react-slick": "^0.30.3",
     "recharts": "^3.7.0",
+    "sharp": "^0.35.3",
     "slick-carousel": "^1.8.1",
-    "uuid": "^11.1.0"
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
-    "@types/node": "^20",
+    "@types/node": "^26.1.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/react-slick": "^0.23.13",
     "eslint": "^9",
-    "eslint-config-next": "15.3.3",
+    "eslint-config-next": "^16.1.6",
     "eslint-plugin-jsx-a11y": "^6.10.2",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "postcss": "$postcss",
+    "sharp": "$sharp",
+    "uuid": "11.1.1",
+    "yaml": "2.8.3"
   }
 }

@@ -5,6 +5,7 @@ import FacebookIcon from "@mui/icons-material/Facebook";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import LocalDiningIcon from "@mui/icons-material/LocalDining";
+import Link from "next/link";
 
 export default function Footer() {
   const theme = useTheme();
@@ -40,8 +41,8 @@ export default function Footer() {
             <Typography variant="subtitle1" sx={{ color: isDark ? "text.primary" : "#fff", mb: 1 }}>
               Links
             </Typography>
-            <Typography variant="body2"><a href="/" style={{ color: isDark ? theme.palette.text.secondary : "#bbb", textDecoration: "none" }}>Home</a></Typography>
-            <Typography variant="body2"><a href="/menu" style={{ color: isDark ? theme.palette.text.secondary : "#bbb", textDecoration: "none" }}>Menu</a></Typography>
+            <Typography variant="body2"><Link href="/" style={{ color: isDark ? theme.palette.text.secondary : "#bbb", textDecoration: "none" }}>Home</Link></Typography>
+            <Typography variant="body2"><Link href="/menu" style={{ color: isDark ? theme.palette.text.secondary : "#bbb", textDecoration: "none" }}>Menu</Link></Typography>
             <Typography variant="body2"><a href="#faq" style={{ color: isDark ? theme.palette.text.secondary : "#bbb", textDecoration: "none" }}>FAQ</a></Typography>
           </Grid>
 

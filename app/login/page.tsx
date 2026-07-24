@@ -1,103 +1,153 @@
 "use client";
-import { useState } from "react";
-import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/navigation";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Alert,
   Box,
-  Container,
+  Button,
   Card,
   CardContent,
-  Typography,
+  CircularProgress,
+  Container,
+  Stack,
   TextField,
-  Button,
-  Divider,
-  Link as MuiLink,
+  Typography,
 } from "@mui/material";
-import Link from "next/link";
+import {
+  ConfirmationResult,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+} from "firebase/auth";
+import { getFirebaseClientAuth, isFirebaseClientConfigured } from "@/lib/firebase/client";
+import { useAuth } from "@/context/AuthContext";
 
 export default function LoginPage() {
-  const { login } = useAuth();
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const searchParams = useSearchParams();
+  const { establishSession } = useAuth();
+  const verifierRef = useRef<RecaptchaVerifier | null>(null);
+  const [phone, setPhone] = useState("+91");
+  const [otp, setOtp] = useState("");
+  const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
+  useEffect(() => {
+    if (!isFirebaseClientConfigured()) return;
+    const auth = getFirebaseClientAuth();
+    verifierRef.current = new RecaptchaVerifier(auth, "recaptcha-container", {
+      size: "invisible",
+    });
+    return () => {
+      verifierRef.current?.clear();
+      verifierRef.current = null;
+    };
+  }, []);
+
+  async function sendOtp() {
+    setBusy(true);
+    setMessage("");
     try {
-      await login(email, password);
-      router.push("/");
+      if (!verifierRef.current) throw new Error("Phone sign-in is not configured.");
+      if (!/^\+91[6-9]\d{9}$/.test(phone)) {
+        throw new Error("Enter a valid Indian mobile number.");
+      }
+      setConfirmation(
+        await signInWithPhoneNumber(getFirebaseClientAuth(), phone, verifierRef.current),
+      );
+      setMessage("OTP sent. It may take a few seconds to arrive.");
     } catch (error) {
-      console.error(error);
+      setMessage(error instanceof Error ? error.message : "Unable to send OTP.");
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
-  };
+  }
+
+  async function verifyOtp() {
+    setBusy(true);
+    setMessage("");
+    try {
+      if (!confirmation) throw new Error("Request an OTP first.");
+      const credential = await confirmation.confirm(otp);
+      await establishSession(await credential.user.getIdToken(true));
+      const pendingProfile = sessionStorage.getItem("swadika_pending_profile");
+      if (pendingProfile) {
+        await fetch("/api/profile", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: pendingProfile,
+        });
+        sessionStorage.removeItem("swadika_pending_profile");
+      }
+      router.replace(searchParams.get("next") || "/menu");
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "The OTP could not be verified.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", display: "flex", alignItems: "center", py: 8 }}>
-      <Container maxWidth="sm">
-        <Card>
-          <CardContent sx={{ p: 6 }}>
-            <Typography variant="h4" sx={{ mb: 1, textAlign: "center" }}>
-              Welcome Back
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 4, textAlign: "center" }}>
-              Sign in to your account
-            </Typography>
-
-            <form onSubmit={handleSubmit}>
-              <TextField
-                fullWidth
-                label="Email Address"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                sx={{ mb: 3 }}
-                required
-              />
-              <TextField
-                fullWidth
-                label="Password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                sx={{ mb: 3 }}
-                required
-              />
-
-              <Button
-                fullWidth
-                variant="contained"
-                size="large"
-                type="submit"
-                disabled={loading}
-                sx={{ mb: 2 }}
-              >
-                {loading ? "Signing in..." : "Sign In"}
-              </Button>
-
-              <Box sx={{ textAlign: "center", mb: 3 }}>
-                <MuiLink component={Link} href="/forgot-password" variant="body2">
-                  Forgot password?
-                </MuiLink>
-              </Box>
-
-              <Divider sx={{ mb: 3 }}>OR</Divider>
-
-              <Box sx={{ textAlign: "center" }}>
-                <Typography variant="body2" color="text.secondary">
-                  Don't have an account?{" "}
-                  <MuiLink component={Link} href="/signup" fontWeight={600}>
-                    Sign Up
-                  </MuiLink>
-                </Typography>
-              </Box>
-            </form>
-          </CardContent>
-        </Card>
-      </Container>
-    </Box>
+    <Container maxWidth="sm" sx={{ py: { xs: 8, md: 12 } }}>
+      <Card>
+        <CardContent sx={{ p: { xs: 3, md: 5 } }}>
+          <Stack spacing={3}>
+            <Box>
+              <Typography variant="h3" fontWeight={800}>
+                Sign in with phone
+              </Typography>
+              <Typography color="text.secondary" mt={1}>
+                We use your verified number for order and delivery updates.
+              </Typography>
+            </Box>
+            {!isFirebaseClientConfigured() && (
+              <Alert severity="warning">
+                Firebase phone authentication must be configured before sign-in can be used.
+              </Alert>
+            )}
+            {message && <Alert severity={confirmation ? "info" : "error"}>{message}</Alert>}
+            {!confirmation ? (
+              <>
+                <TextField
+                  label="Mobile number"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value.replace(/\s/g, ""))}
+                  inputProps={{ inputMode: "tel" }}
+                />
+                <Button
+                  size="large"
+                  variant="contained"
+                  disabled={busy || !isFirebaseClientConfigured()}
+                  onClick={sendOtp}
+                >
+                  {busy ? <CircularProgress size={22} /> : "Send OTP"}
+                </Button>
+              </>
+            ) : (
+              <>
+                <TextField
+                  label="6-digit OTP"
+                  value={otp}
+                  onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                  inputProps={{ inputMode: "numeric" }}
+                />
+                <Button
+                  size="large"
+                  variant="contained"
+                  disabled={busy || otp.length !== 6}
+                  onClick={verifyOtp}
+                >
+                  {busy ? <CircularProgress size={22} /> : "Verify and continue"}
+                </Button>
+                <Button onClick={() => setConfirmation(null)}>Use another number</Button>
+              </>
+            )}
+            <Box id="recaptcha-container" />
+          </Stack>
+        </CardContent>
+      </Card>
+    </Container>
   );
 }

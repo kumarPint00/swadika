@@ -1,561 +1,393 @@
-// Enhanced Cart & Checkout Page
 "use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Script from "next/script";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
+  Alert,
   Box,
-  Container,
-  Typography,
+  Button,
   Card,
   CardContent,
-  Grid,
-  Button,
+  Chip,
+  CircularProgress,
+  Container,
   Divider,
+  FormControl,
+  FormControlLabel,
   IconButton,
-  TextField,
-  Stepper,
-  Step,
-  StepLabel,
   Radio,
   RadioGroup,
-  FormControlLabel,
-  FormControl,
-  Chip,
   Stack,
+  TextField,
+  Typography,
 } from "@mui/material";
-import {
-  Delete,
-  Add,
-  Remove,
-  LocalOffer,
-  CreditCard,
-  AccountBalanceWallet,
-  Payment,
-  CheckCircle,
-} from "@mui/icons-material";
-import { motion } from "framer-motion";
-import { useCart } from "@/context/CartContext";
+import { Add, Delete, Remove, Schedule } from "@mui/icons-material";
 import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
 import { useAddresses } from "@/context/AddressContext";
-import { useOrders } from "@/context/OrderContext";
-import { useToast } from "@/context/ToastContext";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import type { DeliverySlot } from "@/lib/types/commerce";
 
-const MotionBox = motion(Box);
-const MotionCard = motion(Card);
+type RazorpayResponse = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+};
+
+type RazorpayInstance = {
+  open: () => void;
+  on: (event: string, callback: () => void) => void;
+};
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance;
+  }
+}
+
+function rupees(paise: number) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(paise / 100);
+}
 
 export default function CartPage() {
-  const { cart, remove, clear } = useCart();
-  const { isAuthenticated } = useAuth();
-  const { defaultAddress, addresses } = useAddresses();
-  const { createOrder } = useOrders();
-  const { success, error } = useToast();
   const router = useRouter();
+  const { user, isAuthenticated } = useAuth();
+  const {
+    cart,
+    serverCart,
+    loading,
+    remove,
+    clear,
+    updateQuantity,
+    applyPromo,
+  } = useCart();
+  const { addresses, defaultAddress } = useAddresses();
+  const [selectedAddress, setSelectedAddress] = useState(defaultAddress?.id ?? "");
+  const [promo, setPromo] = useState("");
+  const [slotMode, setSlotMode] = useState<"asap" | "scheduled">("asap");
+  const [slotId, setSlotId] = useState("");
+  const [slots, setSlots] = useState<DeliverySlot[]>([]);
+  const [serviceMessage, setServiceMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  const [activeStep, setActiveStep] = useState(0);
-  const [selectedAddress, setSelectedAddress] = useState(defaultAddress?.id || "");
-  const [paymentMethod, setPaymentMethod] = useState("cod");
-  const [promoCode, setPromoCode] = useState("");
-  const [discount, setDiscount] = useState(0);
+  useEffect(() => {
+    if (!selectedAddress && defaultAddress) setSelectedAddress(defaultAddress.id);
+  }, [defaultAddress, selectedAddress]);
 
-  const steps = ["Cart", "Address", "Payment"];
+  useEffect(() => {
+    const date = new Date().toISOString().slice(0, 10);
+    fetch(`/api/delivery-slots?date=${date}`)
+      .then((response) => response.json())
+      .then((payload) => setSlots(payload.slots ?? []))
+      .catch(() => setSlots([]));
+  }, []);
 
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const deliveryFee = subtotal >= 299 ? 0 : 40;
-  const total = subtotal + deliveryFee - discount;
-
-  const handleApplyPromo = () => {
-    const promoCodes: { [key: string]: number } = {
-      FIRST20: 0.2,
-      SAVE10: 0.1,
-      WELCOME15: 0.15,
-    };
-
-    if (promoCodes[promoCode]) {
-      const discountAmount = subtotal * promoCodes[promoCode];
-      setDiscount(discountAmount);
-      success(`Promo code applied! You saved ₹${discountAmount}`);
-    } else {
-      error("Invalid promo code");
+  const address = addresses.find((item) => item.id === selectedAddress);
+  useEffect(() => {
+    if (!address?.pincode) {
+      setServiceMessage("");
+      return;
     }
-  };
+    fetch(`/api/service-areas/${address.pincode}`)
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error?.message);
+        setServiceMessage(
+          `Delivery available · about ${payload.serviceArea.estimatedMinutes} minutes`,
+        );
+      })
+      .catch((reason) => setServiceMessage(reason.message || "Delivery unavailable"));
+  }, [address?.pincode]);
 
-  const handlePlaceOrder = () => {
+  const displayedTotals = useMemo(
+    () =>
+      serverCart?.totals ?? {
+        subtotalPaise: cart.reduce((sum, item) => sum + item.price * item.qty * 100, 0),
+        discountPaise: 0,
+        deliveryFeePaise: 0,
+        taxPaise: 0,
+        totalPaise: cart.reduce((sum, item) => sum + item.price * item.qty * 100, 0),
+      },
+    [serverCart, cart],
+  );
+
+  async function abandon(orderId: string) {
+    await fetch(`/api/checkout/${orderId}/abandon`, { method: "POST" }).catch(() => {});
+  }
+
+  async function checkout() {
+    setError("");
     if (!isAuthenticated) {
-      error("Please login to place order");
-      router.push("/login");
+      router.push("/login?next=/cart");
+      return;
+    }
+    if (!address) {
+      setError("Add or select a delivery address before payment.");
+      return;
+    }
+    if (slotMode === "scheduled" && !slotId) {
+      setError("Choose an available delivery slot.");
+      return;
+    }
+    if (!window.Razorpay) {
+      setError("The payment window is still loading. Please try again.");
       return;
     }
 
-    if (!selectedAddress) {
-      error("Please select a delivery address");
-      return;
+    setBusy(true);
+    let createdOrderId = "";
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          address: {
+            id: address.id,
+            label: address.type,
+            recipientName: address.name,
+            phone: address.phone.startsWith("+91") ? address.phone : `+91${address.phone}`,
+            line1: address.addressLine1,
+            line2: address.addressLine2,
+            landmark: address.landmark,
+            city: address.city,
+            state: address.state,
+            pincode: address.pincode,
+            latitude: address.latitude,
+            longitude: address.longitude,
+          },
+          slot: slotMode === "asap" ? { type: "asap" } : { type: "scheduled", slotId },
+          idempotencyKey: crypto.randomUUID(),
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error?.message || "Checkout failed.");
+      createdOrderId = payload.order.id;
+      const razorpay = new window.Razorpay({
+        key: payload.razorpay.key,
+        amount: payload.razorpay.amountPaise,
+        currency: "INR",
+        name: "Swadika Delights",
+        description: `Order ${payload.order.orderNumber}`,
+        order_id: payload.razorpay.orderId,
+        prefill: {
+          name: address.name,
+          contact: address.phone,
+          email: user?.email,
+        },
+        theme: { color: "#FF6B35" },
+        handler: async (payment: RazorpayResponse) => {
+          const verification = await fetch("/api/payments/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              orderId: payload.order.id,
+              razorpayOrderId: payment.razorpay_order_id,
+              razorpayPaymentId: payment.razorpay_payment_id,
+              razorpaySignature: payment.razorpay_signature,
+            }),
+          });
+          if (!verification.ok) {
+            setError("Payment was received but verification is pending. Check your orders.");
+            return;
+          }
+          await clear();
+          router.push(`/orders?order=${payload.order.id}`);
+        },
+        modal: {
+          ondismiss: () => {
+            void abandon(payload.order.id);
+            setBusy(false);
+          },
+        },
+      });
+      razorpay.open();
+      razorpay.on("payment.failed", () => {
+        void abandon(payload.order.id);
+        setError("Payment failed. No order was confirmed.");
+        setBusy(false);
+      });
+    } catch (reason) {
+      if (createdOrderId) await abandon(createdOrderId);
+      setError(reason instanceof Error ? reason.message : "Checkout failed.");
+      setBusy(false);
     }
+  }
 
-    const address = addresses.find((a) => a.id === selectedAddress);
-    if (!address) return;
-
-    const orderId = createOrder(cart, address, paymentMethod);
-    clear();
-    success("Order placed successfully! 🎉");
-    router.push(`/orders`);
-  };
-
-  if (cart.length === 0) {
+  if (!cart.length && !loading) {
     return (
-      <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: 10 }}>
-        <Container maxWidth="md">
-          <MotionBox
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            sx={{ textAlign: "center" }}
-          >
-            <Typography variant="h3" sx={{ mb: 3, fontWeight: 800 }}>
-              Your cart is empty
-            </Typography>
-            <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-              Add some delicious items to get started!
-            </Typography>
-            <Button component={Link} href="/menu" variant="contained" size="large">
-              Browse Menu
-            </Button>
-          </MotionBox>
-        </Container>
-      </Box>
+      <Container maxWidth="sm" sx={{ py: 12, textAlign: "center" }}>
+        <Typography variant="h3" fontWeight={800} gutterBottom>
+          Your cart is empty
+        </Typography>
+        <Typography color="text.secondary" mb={4}>
+          Choose something freshly prepared from today&apos;s menu.
+        </Typography>
+        <Button component={Link} href="/menu" variant="contained" size="large">
+          Browse menu
+        </Button>
+      </Container>
     );
   }
 
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: 8 }}>
-      <Container maxWidth="lg">
-        {/* Header */}
-        <MotionBox
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          sx={{ mb: 6 }}
-        >
-          <Typography variant="h2" sx={{ mb: 2, fontWeight: 800 }}>
-            Checkout
-          </Typography>
-          <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
-            {steps.map((label) => (
-              <Step key={label}>
-                <StepLabel>{label}</StepLabel>
-              </Step>
-            ))}
-          </Stepper>
-        </MotionBox>
-
-        <Grid container spacing={4}>
-          {/* Main Content */}
-          <Grid size={{ xs: 12, md: 8 }}>
-            {/* Step 1: Cart Items */}
-            {activeStep === 0 && (
-              <MotionCard
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                elevation={0}
-                sx={{ border: "1px solid", borderColor: "divider" }}
-              >
-                <CardContent>
-                  <Typography variant="h5" sx={{ mb: 3, fontWeight: 600 }}>
-                    Cart Items ({cart.length})
-                  </Typography>
-
-                  <Stack spacing={2}>
-                    {cart.map((item, index) => (
-                      <MotionBox
-                        key={item.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                      >
-                        <Box
-                          sx={{
-                            p: 2,
-                            border: "1px solid",
-                            borderColor: "divider",
-                            borderRadius: 2,
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 2,
-                          }}
-                        >
-                          <Box sx={{ flex: 1 }}>
-                            <Typography variant="h6">{item.name}</Typography>
-                            <Typography variant="body2" color="text.secondary">
-                              ₹{item.price} each
-                            </Typography>
-                          </Box>
-
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                            <IconButton size="small">
-                              <Remove />
-                            </IconButton>
-                            <Typography sx={{ minWidth: 30, textAlign: "center" }}>
-                              {item.qty}
-                            </Typography>
-                            <IconButton size="small">
-                              <Add />
-                            </IconButton>
-                          </Box>
-
-                          <Typography variant="h6" sx={{ minWidth: 80, textAlign: "right" }}>
-                            ₹{item.price * item.qty}
-                          </Typography>
-
-                          <IconButton color="error" onClick={() => remove(item.id)}>
-                            <Delete />
-                          </IconButton>
-                        </Box>
-                      </MotionBox>
-                    ))}
-                  </Stack>
-
-                  <Box sx={{ mt: 4, display: "flex", justifyContent: "space-between" }}>
-                    <Button variant="outlined" onClick={clear}>
-                      Clear Cart
-                    </Button>
-                    <Button variant="contained" onClick={() => setActiveStep(1)}>
-                      Proceed to Address
-                    </Button>
-                  </Box>
-                </CardContent>
-              </MotionCard>
-            )}
-
-            {/* Step 2: Address Selection */}
-            {activeStep === 1 && (
-              <MotionCard
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                elevation={0}
-                sx={{ border: "1px solid", borderColor: "divider" }}
-              >
-                <CardContent>
-                  <Box sx={{ display: "flex", justifyContent: "space-between", mb: 3 }}>
-                    <Typography variant="h5" sx={{ fontWeight: 600 }}>
-                      Delivery Address
-                    </Typography>
-                    <Button
-                      component={Link}
-                      href="/profile"
-                      variant="outlined"
-                      size="small"
-                    >
-                      Add New
-                    </Button>
-                  </Box>
-
-                  {addresses.length === 0 ? (
-                    <Box sx={{ textAlign: "center", py: 4 }}>
-                      <Typography color="text.secondary" sx={{ mb: 2 }}>
-                        No saved addresses
-                      </Typography>
-                      <Button component={Link} href="/profile" variant="contained">
-                        Add Address
-                      </Button>
-                    </Box>
-                  ) : (
-                    <FormControl component="fieldset" fullWidth>
-                      <RadioGroup
-                        value={selectedAddress}
-                        onChange={(e) => setSelectedAddress(e.target.value)}
-                      >
-                        {addresses.map((address) => (
-                          <Box
-                            key={address.id}
-                            sx={{
-                              p: 2,
-                              mb: 2,
-                              border: "2px solid",
-                              borderColor:
-                                selectedAddress === address.id ? "primary.main" : "divider",
-                              borderRadius: 2,
-                              cursor: "pointer",
-                            }}
-                            onClick={() => setSelectedAddress(address.id)}
-                          >
-                            <FormControlLabel
-                              value={address.id}
-                              control={<Radio />}
-                              label={
-                                <Box>
-                                  <Box sx={{ display: "flex", gap: 1, mb: 0.5 }}>
-                                    <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                                      {address.name}
-                                    </Typography>
-                                    {address.isDefault && (
-                                      <Chip label="Default" size="small" color="primary" />
-                                    )}
-                                  </Box>
-                                  <Typography variant="body2" color="text.secondary">
-                                    {address.addressLine1}, {address.city}, {address.state} -{" "}
-                                    {address.pincode}
-                                  </Typography>
-                                  <Typography variant="body2" color="text.secondary">
-                                    📞 {address.phone}
-                                  </Typography>
-                                </Box>
-                              }
-                            />
-                          </Box>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                  )}
-
-                  <Box sx={{ mt: 4, display: "flex", justifyContent: "space-between" }}>
-                    <Button variant="outlined" onClick={() => setActiveStep(0)}>
-                      Back
-                    </Button>
-                    <Button
-                      variant="contained"
-                      onClick={() => setActiveStep(2)}
-                      disabled={!selectedAddress}
-                    >
-                      Proceed to Payment
-                    </Button>
-                  </Box>
-                </CardContent>
-              </MotionCard>
-            )}
-
-            {/* Step 3: Payment */}
-            {activeStep === 2 && (
-              <MotionCard
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                elevation={0}
-                sx={{ border: "1px solid", borderColor: "divider" }}
-              >
-                <CardContent>
-                  <Typography variant="h5" sx={{ mb: 3, fontWeight: 600 }}>
-                    Payment Method
-                  </Typography>
-
-                  <FormControl component="fieldset" fullWidth>
-                    <RadioGroup
-                      value={paymentMethod}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                    >
-                      <Box
-                        sx={{
-                          p: 3,
-                          mb: 2,
-                          border: "2px solid",
-                          borderColor: paymentMethod === "cod" ? "primary.main" : "divider",
-                          borderRadius: 2,
-                          cursor: "pointer",
-                        }}
-                        onClick={() => setPaymentMethod("cod")}
-                      >
-                        <FormControlLabel
-                          value="cod"
-                          control={<Radio />}
-                          label={
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                              <Payment sx={{ fontSize: 32, color: "primary.main" }} />
-                              <Box>
-                                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                                  Cash on Delivery
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                  Pay when you receive
-                                </Typography>
-                              </Box>
-                            </Box>
-                          }
-                        />
-                      </Box>
-
-                      <Box
-                        sx={{
-                          p: 3,
-                          mb: 2,
-                          border: "2px solid",
-                          borderColor: paymentMethod === "card" ? "primary.main" : "divider",
-                          borderRadius: 2,
-                          cursor: "pointer",
-                        }}
-                        onClick={() => setPaymentMethod("card")}
-                      >
-                        <FormControlLabel
-                          value="card"
-                          control={<Radio />}
-                          label={
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                              <CreditCard sx={{ fontSize: 32, color: "primary.main" }} />
-                              <Box>
-                                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                                  Credit/Debit Card
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                  Visa, Mastercard, RuPay
-                                </Typography>
-                              </Box>
-                            </Box>
-                          }
-                        />
-                      </Box>
-
-                      <Box
-                        sx={{
-                          p: 3,
-                          border: "2px solid",
-                          borderColor: paymentMethod === "upi" ? "primary.main" : "divider",
-                          borderRadius: 2,
-                          cursor: "pointer",
-                        }}
-                        onClick={() => setPaymentMethod("upi")}
-                      >
-                        <FormControlLabel
-                          value="upi"
-                          control={<Radio />}
-                          label={
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                              <AccountBalanceWallet sx={{ fontSize: 32, color: "primary.main" }} />
-                              <Box>
-                                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                                  UPI
-                                </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                  Google Pay, PhonePe, Paytm
-                                </Typography>
-                              </Box>
-                            </Box>
-                          }
-                        />
-                      </Box>
-                    </RadioGroup>
-                  </FormControl>
-
-                  <Box sx={{ mt: 4, display: "flex", justifyContent: "space-between" }}>
-                    <Button variant="outlined" onClick={() => setActiveStep(1)}>
-                      Back
-                    </Button>
-                    <Button
-                      variant="contained"
-                      size="large"
-                      startIcon={<CheckCircle />}
-                      onClick={handlePlaceOrder}
-                    >
-                      Place Order
-                    </Button>
-                  </Box>
-                </CardContent>
-              </MotionCard>
-            )}
-          </Grid>
-
-          {/* Order Summary */}
-          <Grid size={{ xs: 12, md: 4 }}>
-            <MotionCard
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              elevation={0}
-              sx={{
-                position: "sticky",
-                top: 100,
-                border: "1px solid",
-                borderColor: "divider",
-              }}
-            >
+    <>
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
+      <Container maxWidth="lg" sx={{ py: { xs: 5, md: 8 } }}>
+        <Typography variant="h2" fontWeight={800} mb={4}>
+          Secure checkout
+        </Typography>
+        {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+        {!isAuthenticated && (
+          <Alert severity="info" sx={{ mb: 3 }}>
+            Your selections are ready. Sign in with phone OTP to check availability and pay.
+          </Alert>
+        )}
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.5fr 1fr" }, gap: 4 }}>
+          <Stack spacing={3}>
+            <Card>
               <CardContent>
-                <Typography variant="h5" sx={{ mb: 3, fontWeight: 600 }}>
-                  Order Summary
-                </Typography>
-
-                {/* Promo Code */}
-                <Box sx={{ mb: 3 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    placeholder="Enter promo code"
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                    InputProps={{
-                      endAdornment: (
-                        <Button size="small" onClick={handleApplyPromo}>
-                          Apply
-                        </Button>
-                      ),
-                    }}
-                  />
-                  <Box sx={{ display: "flex", gap: 1, mt: 1 }}>
-                    <Chip
-                      label="FIRST20"
-                      size="small"
-                      onClick={() => setPromoCode("FIRST20")}
-                      clickable
-                    />
-                    <Chip
-                      label="SAVE10"
-                      size="small"
-                      onClick={() => setPromoCode("SAVE10")}
-                      clickable
-                    />
-                  </Box>
-                </Box>
-
-                <Divider sx={{ my: 2 }} />
-
-                {/* Price Breakdown */}
-                <Stack spacing={1.5}>
-                  <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-                    <Typography variant="body2">Subtotal</Typography>
-                    <Typography variant="body2">₹{subtotal}</Typography>
-                  </Box>
-                  <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-                    <Typography variant="body2">Delivery Fee</Typography>
-                    <Typography variant="body2" color={deliveryFee === 0 ? "success.main" : "text.primary"}>
-                      {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
-                    </Typography>
-                  </Box>
-                  {discount > 0 && (
-                    <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-                      <Typography variant="body2" color="success.main">
-                        Discount
-                      </Typography>
-                      <Typography variant="body2" color="success.main">
-                        -₹{discount}
-                      </Typography>
-                    </Box>
-                  )}
+                <Typography variant="h5" fontWeight={700} mb={2}>Your food</Typography>
+                <Stack divider={<Divider />}>
+                  {cart.map((item) => (
+                    <Stack key={item.lineId ?? item.id} direction="row" alignItems="center" spacing={2} py={2}>
+                      <Box flex={1}>
+                        <Typography fontWeight={700}>{item.name}</Typography>
+                        <Typography color="text.secondary">{rupees(item.price * 100)} each</Typography>
+                      </Box>
+                      <IconButton
+                        aria-label={`Reduce ${item.name}`}
+                        disabled={!item.lineId}
+                        onClick={() => item.lineId && updateQuantity(item.lineId, item.qty - 1)}
+                      >
+                        <Remove />
+                      </IconButton>
+                      <Typography>{item.qty}</Typography>
+                      <IconButton
+                        aria-label={`Add another ${item.name}`}
+                        disabled={!item.lineId}
+                        onClick={() => item.lineId && updateQuantity(item.lineId, item.qty + 1)}
+                      >
+                        <Add />
+                      </IconButton>
+                      <IconButton aria-label={`Remove ${item.name}`} onClick={() => remove(item.lineId ?? item.id)}>
+                        <Delete />
+                      </IconButton>
+                    </Stack>
+                  ))}
                 </Stack>
+              </CardContent>
+            </Card>
 
-                <Divider sx={{ my: 2 }} />
-
-                <Box sx={{ display: "flex", justifyContent: "space-between", mb: 3 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                    Total
-                  </Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: "primary.main" }}>
-                    ₹{total}
-                  </Typography>
-                </Box>
-
-                {subtotal < 299 && (
-                  <Box
-                    sx={{
-                      p: 2,
-                      bgcolor: "info.main",
-                      color: "#fff",
-                      borderRadius: 2,
-                      textAlign: "center",
-                    }}
-                  >
-                    <Typography variant="body2">
-                      Add ₹{299 - subtotal} more for FREE delivery! 🎉
-                    </Typography>
-                  </Box>
+            <Card>
+              <CardContent>
+                <Typography variant="h5" fontWeight={700} mb={2}>Delivery address</Typography>
+                {!addresses.length ? (
+                  <Alert severity="warning">
+                    Add an address from your <Link href="/profile">profile</Link> before payment.
+                  </Alert>
+                ) : (
+                  <RadioGroup value={selectedAddress} onChange={(event) => setSelectedAddress(event.target.value)}>
+                    {addresses.map((item) => (
+                      <FormControlLabel
+                        key={item.id}
+                        value={item.id}
+                        control={<Radio />}
+                        label={`${item.name} · ${item.addressLine1}, ${item.pincode}`}
+                      />
+                    ))}
+                  </RadioGroup>
+                )}
+                {serviceMessage && (
+                  <Alert severity={serviceMessage.startsWith("Delivery available") ? "success" : "warning"} sx={{ mt: 2 }}>
+                    {serviceMessage}
+                  </Alert>
                 )}
               </CardContent>
-            </MotionCard>
-          </Grid>
-        </Grid>
+            </Card>
+
+            <Card>
+              <CardContent>
+                <Typography variant="h5" fontWeight={700} mb={2}>Delivery time</Typography>
+                <FormControl>
+                  <RadioGroup
+                    value={slotMode}
+                    onChange={(event) => setSlotMode(event.target.value as "asap" | "scheduled")}
+                  >
+                    <FormControlLabel value="asap" control={<Radio />} label="As soon as possible" />
+                    <FormControlLabel value="scheduled" control={<Radio />} label="Schedule for later" />
+                  </RadioGroup>
+                </FormControl>
+                {slotMode === "scheduled" && (
+                  <Stack direction="row" gap={1} flexWrap="wrap" mt={2}>
+                    {slots.length ? slots.map((slot) => (
+                      <Chip
+                        key={slot.id}
+                        icon={<Schedule />}
+                        label={`${slot.startsAt}–${slot.endsAt}`}
+                        color={slotId === slot.id ? "primary" : "default"}
+                        onClick={() => setSlotId(slot.id)}
+                      />
+                    )) : <Alert severity="info">No scheduled slots are available today.</Alert>}
+                  </Stack>
+                )}
+              </CardContent>
+            </Card>
+          </Stack>
+
+          <Card sx={{ alignSelf: "start", position: { md: "sticky" }, top: { md: 24 } }}>
+            <CardContent>
+              <Typography variant="h5" fontWeight={700} mb={3}>Payment summary</Typography>
+              <Stack direction="row" gap={1} mb={3}>
+                <TextField
+                  size="small"
+                  label="Promo code"
+                  value={promo}
+                  onChange={(event) => setPromo(event.target.value.toUpperCase())}
+                />
+                <Button variant="outlined" onClick={() => applyPromo(promo)}>Apply</Button>
+              </Stack>
+              <Stack spacing={1.5}>
+                <Stack direction="row" justifyContent="space-between">
+                  <Typography>Subtotal</Typography>
+                  <Typography>{rupees(displayedTotals.subtotalPaise)}</Typography>
+                </Stack>
+                <Stack direction="row" justifyContent="space-between">
+                  <Typography>Discount</Typography>
+                  <Typography color="success.main">−{rupees(displayedTotals.discountPaise)}</Typography>
+                </Stack>
+                <Typography variant="caption" color="text.secondary">
+                  Delivery and GST are recalculated from your verified pincode before payment.
+                </Typography>
+                <Divider />
+                <Stack direction="row" justifyContent="space-between">
+                  <Typography variant="h6" fontWeight={800}>Current total</Typography>
+                  <Typography variant="h6" fontWeight={800}>{rupees(displayedTotals.totalPaise)}</Typography>
+                </Stack>
+              </Stack>
+              <Button
+                fullWidth
+                size="large"
+                variant="contained"
+                sx={{ mt: 3 }}
+                disabled={busy || loading || !cart.length}
+                onClick={checkout}
+              >
+                {busy ? <CircularProgress size={24} /> : isAuthenticated ? "Pay securely with Razorpay" : "Sign in to continue"}
+              </Button>
+              <Button fullWidth color="inherit" sx={{ mt: 1 }} onClick={() => clear()}>
+                Clear cart
+              </Button>
+            </CardContent>
+          </Card>
+        </Box>
       </Container>
-    </Box>
+    </>
   );
 }
 

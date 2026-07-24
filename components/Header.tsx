@@ -58,7 +58,7 @@ export default function Header() {
   const muiTheme = useTheme();
   const isMobile = useMediaQuery(muiTheme.breakpoints.down("md"));
   const pathname = usePathname();
-  
+
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -90,10 +90,10 @@ export default function Header() {
   const isActive = (href: string) => pathname === href;
 
   return (
-    <AppBar 
-      position="sticky" 
+    <AppBar
+      position="sticky"
       elevation={scrolled ? 4 : 0}
-      sx={{ 
+      sx={{
         bgcolor: scrolled ? "rgba(255, 255, 255, 0.95)" : "background.paper",
         backdropFilter: scrolled ? "blur(20px)" : "none",
         color: "text.primary",
@@ -124,10 +124,10 @@ export default function Header() {
                 }}
               />
               <Box>
-                <Typography 
-                  variant="h5" 
-                  sx={{ 
-                    fontWeight: 800, 
+                <Typography
+                  variant="h5"
+                  sx={{
+                    fontWeight: 800,
                     letterSpacing: "-0.02em",
                     fontSize: { xs: "1.3rem", md: "1.5rem" },
                     background: "linear-gradient(135deg, #FF3D71 0%, #8B5CF6 100%)",
@@ -138,10 +138,10 @@ export default function Header() {
                 >
                   Swadika
                 </Typography>
-                <Typography 
-                  component="div" 
-                  sx={{ 
-                    fontSize: "0.65rem", 
+                <Typography
+                  component="div"
+                  sx={{
+                    fontSize: "0.65rem",
                     fontWeight: 500,
                     color: "text.secondary",
                     letterSpacing: "0.05em",
@@ -163,14 +163,14 @@ export default function Header() {
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.95 }}
                     startIcon={link.icon}
-                    sx={{ 
+                    sx={{
                       color: isActive(link.href) ? "primary.main" : "text.primary",
                       fontWeight: isActive(link.href) ? 700 : 500,
                       px: 2,
                       py: 1,
                       borderRadius: 3,
                       position: "relative",
-                      "&:hover": { 
+                      "&:hover": {
                         color: "primary.main",
                         bgcolor: "rgba(255, 61, 113, 0.05)",
                       },
@@ -221,8 +221,8 @@ export default function Header() {
 
             {/* Theme Toggle */}
             <MotionBox whileHover={{ rotate: 180 }} transition={{ duration: 0.3 }}>
-              <IconButton 
-                onClick={toggle} 
+              <IconButton
+                onClick={toggle}
                 size="small"
                 sx={{
                   bgcolor: "rgba(255, 61, 113, 0.1)",
@@ -238,7 +238,7 @@ export default function Header() {
             {/* Cart */}
             <Link href="/cart" style={{ textDecoration: "none", color: "inherit" }}>
               <MotionBox whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                <IconButton 
+                <IconButton
                   size="small"
                   sx={{
                     bgcolor: cartItemsCount > 0 ? "rgba(255, 61, 113, 0.1)" : "transparent",
@@ -247,8 +247,8 @@ export default function Header() {
                     },
                   }}
                 >
-                  <Badge 
-                    badgeContent={cartItemsCount} 
+                  <Badge
+                    badgeContent={cartItemsCount}
                     color="secondary"
                     sx={{
                       "& .MuiBadge-badge": {
@@ -267,7 +267,7 @@ export default function Header() {
             {isAuthenticated ? (
               <>
                 <MotionBox whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <IconButton 
+                  <IconButton
                     onClick={(e) => setAnchorEl(e.currentTarget)}
                     size="small"
                     sx={{
@@ -276,10 +276,10 @@ export default function Header() {
                       p: 0.3,
                     }}
                   >
-                    <Avatar 
-                      sx={{ 
-                        width: 32, 
-                        height: 32, 
+                    <Avatar
+                      sx={{
+                        width: 32,
+                        height: 32,
                         bgcolor: "primary.main",
                         fontWeight: 700,
                         fontSize: "0.9rem",
@@ -312,44 +312,44 @@ export default function Header() {
                       {user?.email}
                     </Typography>
                   </Box>
-                  <MenuItem 
-                    component={Link} 
-                    href="/profile" 
+                  <MenuItem
+                    component={Link}
+                    href="/profile"
                     onClick={() => setAnchorEl(null)}
                     sx={{ py: 1.5 }}
                   >
                     <ListItemIcon><Person fontSize="small" /></ListItemIcon>
                     <ListItemText>{t("header.profile")}</ListItemText>
                   </MenuItem>
-                  <MenuItem 
-                    component={Link} 
-                    href="/orders" 
+                  <MenuItem
+                    component={Link}
+                    href="/orders"
                     onClick={() => setAnchorEl(null)}
                     sx={{ py: 1.5 }}
                   >
                     <ListItemIcon><Restaurant fontSize="small" /></ListItemIcon>
                     <ListItemText>{t("header.myOrders")}</ListItemText>
                   </MenuItem>
-                  <MenuItem 
-                    component={Link} 
-                    href="/rewards" 
+                  <MenuItem
+                    component={Link}
+                    href="/rewards"
                     onClick={() => setAnchorEl(null)}
                     sx={{ py: 1.5 }}
                   >
                     <ListItemIcon><LocalOffer fontSize="small" /></ListItemIcon>
                     <ListItemText>
                       {t("header.rewards")}
-                      <Chip 
-                        label={`${user?.rewards || 0} pts`} 
-                        size="small" 
+                      <Chip
+                        label={`${user?.rewardsBalance || 0} pts`}
+                        size="small"
                         color="primary"
                         sx={{ ml: 1, height: 20, fontSize: "0.7rem" }}
                       />
                     </ListItemText>
                   </MenuItem>
-                  <MenuItem 
-                    component={Link} 
-                    href="/favorites" 
+                  <MenuItem
+                    component={Link}
+                    href="/favorites"
                     onClick={() => setAnchorEl(null)}
                     sx={{ py: 1.5 }}
                   >
@@ -357,7 +357,7 @@ export default function Header() {
                     <ListItemText>{t("header.favorites")}</ListItemText>
                   </MenuItem>
                   <Divider sx={{ my: 1 }} />
-                  <MenuItem 
+                  <MenuItem
                     onClick={() => { logout(); setAnchorEl(null); }}
                     sx={{ py: 1.5, color: "error.main" }}
                   >
@@ -392,7 +392,7 @@ export default function Header() {
 
             {/* Mobile Menu */}
             {isMobile && (
-              <IconButton 
+              <IconButton
                 onClick={() => setMobileOpen(true)}
                 sx={{
                   bgcolor: "rgba(255, 61, 113, 0.1)",
@@ -442,10 +442,10 @@ export default function Header() {
 
           {/* User Info (if authenticated) */}
           {isAuthenticated && user && (
-            <Box 
-              sx={{ 
-                mb: 3, 
-                p: 2, 
+            <Box
+              sx={{
+                mb: 3,
+                p: 2,
                 borderRadius: 3,
                 background: "linear-gradient(135deg, rgba(255, 61, 113, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%)",
                 border: "1px solid",
@@ -465,10 +465,10 @@ export default function Header() {
                   </Typography>
                 </Box>
               </Box>
-              {user?.rewards && (
-                <Chip 
-                  label={`${user.rewards} Reward Points`} 
-                  size="small" 
+              {Boolean(user?.rewardsBalance) && (
+                <Chip
+                  label={`${user?.rewardsBalance ?? 0} Reward Points`}
+                  size="small"
                   color="primary"
                   icon={<LocalOffer />}
                   sx={{ mt: 1 }}
@@ -479,7 +479,7 @@ export default function Header() {
 
           {/* Navigation Links */}
           <List sx={{ mb: 2 }}>
-            <ListItem 
+            <ListItem
               component={Link}
               href="/"
               onClick={() => setMobileOpen(false)}
@@ -493,8 +493,8 @@ export default function Header() {
               <ListItemIcon>
                 <Home sx={{ color: pathname === "/" ? "primary.main" : "text.secondary" }} />
               </ListItemIcon>
-              <ListItemText 
-                primary={t("header.home")} 
+              <ListItemText
+                primary={t("header.home")}
                 primaryTypographyProps={{
                   fontWeight: pathname === "/" ? 700 : 500,
                   color: pathname === "/" ? "primary.main" : "text.primary",
@@ -502,7 +502,7 @@ export default function Header() {
               />
             </ListItem>
             {navLinks.map((link) => (
-              <ListItem 
+              <ListItem
                 key={link.href}
                 component={Link}
                 href={link.href}
@@ -515,12 +515,12 @@ export default function Header() {
                 }}
               >
                 <ListItemIcon>
-                  {React.cloneElement(link.icon, { 
-                    sx: { color: isActive(link.href) ? "primary.main" : "text.secondary" } 
+                  {React.cloneElement(link.icon, {
+                    sx: { color: isActive(link.href) ? "primary.main" : "text.secondary" }
                   })}
                 </ListItemIcon>
-                <ListItemText 
-                  primary={link.label} 
+                <ListItemText
+                  primary={link.label}
                   primaryTypographyProps={{
                     fontWeight: isActive(link.href) ? 700 : 500,
                     color: isActive(link.href) ? "primary.main" : "text.primary",
@@ -535,7 +535,7 @@ export default function Header() {
           {/* User Actions */}
           {isAuthenticated ? (
             <List>
-              <ListItem 
+              <ListItem
                 component={Link}
                 href="/profile"
                 onClick={() => setMobileOpen(false)}
@@ -544,7 +544,7 @@ export default function Header() {
                 <ListItemIcon><Person /></ListItemIcon>
                 <ListItemText primary={t("header.profile")} />
               </ListItem>
-              <ListItem 
+              <ListItem
                 component={Link}
                 href="/orders"
                 onClick={() => setMobileOpen(false)}
@@ -553,7 +553,7 @@ export default function Header() {
                 <ListItemIcon><Restaurant /></ListItemIcon>
                 <ListItemText primary={t("header.myOrders")} />
               </ListItem>
-              <ListItem 
+              <ListItem
                 component={Link}
                 href="/favorites"
                 onClick={() => setMobileOpen(false)}
@@ -562,10 +562,10 @@ export default function Header() {
                 <ListItemIcon><FavoriteBorder /></ListItemIcon>
                 <ListItemText primary={t("header.favorites")} />
               </ListItem>
-              <ListItem 
+              <ListItem
                 onClick={() => { logout(); setMobileOpen(false); }}
-                sx={{ 
-                  borderRadius: 2, 
+                sx={{
+                  borderRadius: 2,
                   color: "error.main",
                   "&:hover": { bgcolor: "rgba(239, 68, 68, 0.05)" },
                 }}

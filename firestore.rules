@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owns(userId) { return signedIn() && request.auth.uid == userId; }
+    function isStaff() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'kitchen'];
+    }
+    match /menuItems/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /serviceAreas/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /deliverySlots/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /users/{userId} {
+      allow read: if owns(userId) || isStaff();
+      allow write: if false;
+    }
+    match /addresses/{id} {
+      allow read: if owns(resource.data.userId) || isStaff();
+      allow write: if false;
+    }
+    match /carts/{userId} {
+      allow read: if owns(userId);
+      allow write: if false;
+    }
+    match /orders/{id} {
+      allow read: if owns(resource.data.userId) || isStaff();
+      allow write: if false;
+    }
+    match /reviews/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+

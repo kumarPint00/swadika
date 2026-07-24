@@ -50,7 +50,7 @@ export default function RewardsPage() {
     );
   }
 
-  const currentPoints = user?.rewards || 0;
+  const currentPoints = user?.rewardsBalance || 0;
   const currentTier = tiers.findLast((t) => currentPoints >= t.minPoints) || tiers[0];
   const nextTier = tiers.find((t) => currentPoints < t.minPoints);
   const progressToNext = nextTier
