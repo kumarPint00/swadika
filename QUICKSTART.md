@@ -455,7 +455,7 @@ async function checkout() {
 - Address: A-64, Himalaya Enclave, Khora Colony, Ghaziabad, UP 201309
 
 **Technical Issues:**
-- Check [BACKEND_IMPLEMENTATION_SUMMARY.md](BACKEND_IMPLEMENTATION_SUMMARY.md)
+- Check [PRODUCTION_SETUP.md](PRODUCTION_SETUP.md) for backend and integration setup.
 - Review service files in `/lib/services/`
 - Test API endpoints with curl commands above
 

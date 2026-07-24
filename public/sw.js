@@ -11,7 +11,7 @@ const PRECACHE_URLS = [
   '/orders',
   '/offline',
   '/manifest.json',
-  '/logo.jpeg'
+  '/swadikalogo.png'
 ];
 
 // Install event - cache critical assets
@@ -83,8 +83,8 @@ self.addEventListener('push', (event) => {
   
   const options = {
     body: data.body || 'Your order update is here!',
-    icon: '/logo.jpeg',
-    badge: '/logo.jpeg',
+    icon: '/swadikalogo.png',
+    badge: '/swadikalogo.png',
     vibrate: [200, 100, 200],
     data: {
       url: data.url || '/orders'

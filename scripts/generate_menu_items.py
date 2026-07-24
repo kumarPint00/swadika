@@ -4,7 +4,7 @@ Script to generate comprehensive menu items with stories and recipes
 for Swadika Delights restaurant.
 """
 
-# Menu items data from menu.md that need to be added with full details
+# Menu items data used to generate full dish details.
 remaining_items = {
     'Main Course': [
         ('aloo-tamatar', 'Aloo Tamatar Sabzi + Roti', 90, 'Spiced potato & tomato curry with fresh whole wheat rotis', True),
