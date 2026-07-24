@@ -164,7 +164,7 @@ class PaymentService {
       currency: 'INR',
       name: 'Swadika Delights',
       description: 'Order Payment',
-      image: '/logo.jpeg',
+      image: '/swadikalogo.png',
       order_id: razorpayOrderId,
       prefill: {
         name: customerName,

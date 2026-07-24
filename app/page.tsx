@@ -211,8 +211,8 @@ export default function HomePage() {
                   >
                     <Box
                       component="img"
-                      src="/logo.jpeg"
-                      alt="Swadika Cloud Kitchen"
+                      src="/images/kitchen-team.jpg"
+                      alt="Swadika cloud kitchen team"
                       sx={{
                         width: "100%",
                         borderRadius: 6,

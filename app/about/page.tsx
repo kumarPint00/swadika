@@ -75,21 +75,21 @@ const team = [
   { 
     name: "Poonam Devi", 
     role: "Head Chef", 
-    image: "/logo.jpeg",
+    image: "/images/kitchen-team.jpg",
     specialty: "Traditional UP Cuisine",
     color: "#FF3D71",
   },
   { 
     name: "Priyanka Kumari", 
     role: "Kitchen Manager", 
-    image: "/logo.jpeg",
+    image: "/images/testimonials.jpg",
     specialty: "Quality & Operations",
     color: "#00D9FF",
   },
   { 
     name: "Mukesh Kumar", 
     role: "Quality Assurance", 
-    image: "/logo.jpeg",
+    image: "/images/kitchen-team.jpg",
     specialty: "Food Safety Expert",
     color: "#00C853",
   },
@@ -380,8 +380,8 @@ const milestones = [
               >
                 <Box
                   component="img"
-                  src="/logo.jpeg"
-                  alt="Cloud Kitchen"
+                  src="/images/kitchen-team.jpg"
+                  alt="Swadika cloud kitchen team at work"
                   sx={{
                     width: "100%",
                     height: "auto",

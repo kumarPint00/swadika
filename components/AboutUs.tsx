@@ -1,6 +1,5 @@
 // src/components/AboutUs.tsx
 "use client";
-import Image from "next/image";
 import { Box,  Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import ImageOptim from "./ImageOptim";
@@ -11,8 +10,8 @@ export default function AboutUs() {
       <Grid container spacing={6} alignItems="center">
         <Grid size={{ xs: 12, sm: 6 }}>
           <ImageOptim
-            src="/logo.jpeg"        /* add a kitchen / chef shot in /public */
-            alt="About Swadika"
+            src="/images/kitchen-team.jpg"
+            alt="Swadika kitchen team preparing fresh food"
             width={600}
             height={400}
             style={{ width: "100%", borderRadius: 16, objectFit: "cover" }}

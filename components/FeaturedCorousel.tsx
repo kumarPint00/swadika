@@ -3,18 +3,16 @@
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Slider from "react-slick";
-import Image from "next/image";
-import { Box, Typography, useTheme } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import ImageOptim from "./ImageOptim";
 
 const slides = [
-  { src: "/logo.jpeg", caption: "Litti Chokha" },
-  { src: "/logo.jpeg", caption: "Thekua" },
-  { src: "/logo.jpeg", caption: "Sattu Paratha" },
+  { src: "/littichhokhameal.png", caption: "Litti Chokha" },
+  { src: "/menu/regional-delights.jpg", caption: "Thekua" },
+  { src: "/menu/main-course.jpg", caption: "Sattu Paratha" },
 ];
 
 export default function FeaturedCarousel() {
-  const theme = useTheme();
   const settings = {
     dots: true,
     arrows: false,
