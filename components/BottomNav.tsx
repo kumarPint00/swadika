@@ -55,7 +55,7 @@ export default function BottomNav() {
         right: 0, 
         zIndex: 1300,
         borderTop: "2px solid",
-        borderColor: "rgba(255, 61, 113, 0.2)",
+        borderColor: "rgba(184, 50, 39, 0.2)",
         boxShadow: "0 -4px 20px rgba(0, 0, 0, 0.1)",
         background: "linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.95) 100%)",
         backdropFilter: "blur(20px)",

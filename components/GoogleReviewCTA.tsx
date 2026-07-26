@@ -67,7 +67,7 @@ export default function GoogleReviewCTA({
           {/* Header */}
           <Box
             sx={{
-              background: "linear-gradient(135deg, #FF6B35 0%, #6A0572 100%)",
+              background: "linear-gradient(135deg, #B83227 0%, #7F1D18 100%)",
               color: "#fff",
               p: 3,
               textAlign: "center",

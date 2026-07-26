@@ -71,28 +71,28 @@ const contactInfo = [
     label: "Phone", 
     value: "+91 9958382202",
     action: "tel:+919958382202",
-    color: "#FF3D71",
+    color: "#B83227",
   },
   { 
     icon: <Email sx={{ fontSize: 40 }} />, 
     label: "Email", 
     value: "swadikadelights@gmail.com",
     action: "mailto:swadikadelights@gmail.com",
-    color: "#00D9FF",
+    color: "#F2A900",
   },
   { 
     icon: <LocationOn sx={{ fontSize: 40 }} />, 
     label: "Address", 
     value: "A-64, Himalaya Enclave, Khora Colony, Ghaziabad, UP 201309",
     action: "https://maps.google.com/?q=A-64+Himalaya+Enclave+Khora+Colony+Ghaziabad",
-    color: "#F59E0B",
+    color: "#F2A900",
   },
   { 
     icon: <Schedule sx={{ fontSize: 40 }} />, 
     label: "Hours", 
     value: "Mon-Sun: 10:00 AM - 10:00 PM",
     action: null,
-    color: "#8B5CF6",
+    color: "#2E7D32",
   },
 ];
 
@@ -112,7 +112,7 @@ const socialLinks = [
           display: "flex",
           alignItems: "center",
           overflow: "hidden",
-          background: "linear-gradient(135deg, #00D9FF 0%, #6A0572 50%, #FF3D71 100%)",
+          background: "linear-gradient(135deg, #F2A900 0%, #7F1D18 50%, #B83227 100%)",
         }}
       >
         {/* Animated Blobs */}
@@ -142,7 +142,7 @@ const socialLinks = [
             width: "400px",
             height: "400px",
             borderRadius: "50%",
-            background: "rgba(255, 61, 113, 0.15)",
+            background: "rgba(184, 50, 39, 0.15)",
             filter: "blur(80px)",
           }}
         />
@@ -218,7 +218,7 @@ const socialLinks = [
                 size="small"
                 sx={{ 
                   mb: 3,
-                  background: "linear-gradient(135deg, #00D9FF 0%, #FF3D71 100%)",
+                  background: "linear-gradient(135deg, #F2A900 0%, #B83227 100%)",
                   color: "#fff",
                   fontWeight: 700,
                 }}
@@ -228,7 +228,7 @@ const socialLinks = [
                 sx={{ 
                   mb: 4,
                   fontWeight: 800,
-                  background: "linear-gradient(135deg, #00D9FF 0%, #FF3D71 100%)",
+                  background: "linear-gradient(135deg, #F2A900 0%, #B83227 100%)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                 }}
@@ -378,7 +378,7 @@ const socialLinks = [
                     borderRadius: 4,
                     overflow: "hidden",
                     border: "3px solid",
-                    borderColor: "#F59E0B",
+                    borderColor: "#F2A900",
                     boxShadow: "0 12px 32px rgba(245, 158, 11, 0.3)",
                   }}
                 >
@@ -407,9 +407,9 @@ const socialLinks = [
                 background: "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%)",
                 backdropFilter: "blur(20px)",
                 border: "2px solid",
-                borderColor: "rgba(255, 61, 113, 0.3)",
+                borderColor: "rgba(184, 50, 39, 0.3)",
                 borderRadius: 5,
-                boxShadow: "0 20px 48px rgba(255, 61, 113, 0.2)",
+                boxShadow: "0 20px 48px rgba(184, 50, 39, 0.2)",
               }}
             >
               <CardContent sx={{ p: { xs: 3, md: 5 } }}>
@@ -423,9 +423,9 @@ const socialLinks = [
                       animate={{ scale: [1, 1.2, 1], rotate: [0, 360] }}
                       transition={{ duration: 0.6 }}
                     >
-                      <CheckCircle sx={{ fontSize: 100, color: "#00C853", mb: 3 }} />
+                      <CheckCircle sx={{ fontSize: 100, color: "#2E7D32", mb: 3 }} />
                     </MotionBox>
-                    <Typography variant="h3" sx={{ mb: 2, fontWeight: 800, color: "#00C853" }}>
+                    <Typography variant="h3" sx={{ mb: 2, fontWeight: 800, color: "#2E7D32" }}>
                       Message Sent! ✅
                     </Typography>
                     <Typography variant="h6" color="text.secondary">
@@ -439,7 +439,7 @@ const socialLinks = [
                       size="small"
                       sx={{ 
                         mb: 2,
-                        background: "linear-gradient(135deg, #FF3D71 0%, #8B5CF6 100%)",
+                        background: "linear-gradient(135deg, #B83227 0%, #2E7D32 100%)",
                         color: "#fff",
                         fontWeight: 700,
                       }}
@@ -449,7 +449,7 @@ const socialLinks = [
                       sx={{ 
                         mb: 2,
                         fontWeight: 800,
-                        background: "linear-gradient(135deg, #FF3D71 0%, #8B5CF6 100%)",
+                        background: "linear-gradient(135deg, #B83227 0%, #2E7D32 100%)",
                         WebkitBackgroundClip: "text",
                         WebkitTextFillColor: "transparent",
                       }}
@@ -472,15 +472,15 @@ const socialLinks = [
                             InputProps={{
                               startAdornment: (
                                 <InputAdornment position="start">
-                                  <Person sx={{ color: "#FF3D71" }} />
+                                  <Person sx={{ color: "#B83227" }} />
                                 </InputAdornment>
                               ),
                             }}
                             sx={{
                               "& .MuiOutlinedInput-root": {
-                                "& fieldset": { borderWidth: 2, borderColor: "rgba(255, 61, 113, 0.3)" },
-                                "&:hover fieldset": { borderColor: "#FF3D71" },
-                                "&.Mui-focused fieldset": { borderColor: "#FF3D71" },
+                                "& fieldset": { borderWidth: 2, borderColor: "rgba(184, 50, 39, 0.3)" },
+                                "&:hover fieldset": { borderColor: "#B83227" },
+                                "&.Mui-focused fieldset": { borderColor: "#B83227" },
                               },
                             }}
                           />
@@ -496,15 +496,15 @@ const socialLinks = [
                             InputProps={{
                               startAdornment: (
                                 <InputAdornment position="start">
-                                  <Email sx={{ color: "#00D9FF" }} />
+                                  <Email sx={{ color: "#F2A900" }} />
                                 </InputAdornment>
                               ),
                             }}
                             sx={{
                               "& .MuiOutlinedInput-root": {
-                                "& fieldset": { borderWidth: 2, borderColor: "rgba(0, 217, 255, 0.3)" },
-                                "&:hover fieldset": { borderColor: "#00D9FF" },
-                                "&.Mui-focused fieldset": { borderColor: "#00D9FF" },
+                                "& fieldset": { borderWidth: 2, borderColor: "rgba(242, 169, 0, 0.3)" },
+                                "&:hover fieldset": { borderColor: "#F2A900" },
+                                "&.Mui-focused fieldset": { borderColor: "#F2A900" },
                               },
                             }}
                           />
@@ -518,15 +518,15 @@ const socialLinks = [
                             InputProps={{
                               startAdornment: (
                                 <InputAdornment position="start">
-                                  <Phone sx={{ color: "#8B5CF6" }} />
+                                  <Phone sx={{ color: "#2E7D32" }} />
                                 </InputAdornment>
                               ),
                             }}
                             sx={{
                               "& .MuiOutlinedInput-root": {
                                 "& fieldset": { borderWidth: 2, borderColor: "rgba(139, 92, 246, 0.3)" },
-                                "&:hover fieldset": { borderColor: "#8B5CF6" },
-                                "&.Mui-focused fieldset": { borderColor: "#8B5CF6" },
+                                "&:hover fieldset": { borderColor: "#2E7D32" },
+                                "&.Mui-focused fieldset": { borderColor: "#2E7D32" },
                               },
                             }}
                           />
@@ -543,15 +543,15 @@ const socialLinks = [
                             InputProps={{
                               startAdornment: (
                                 <InputAdornment position="start" sx={{ alignSelf: "flex-start", mt: 2 }}>
-                                  <Message sx={{ color: "#F59E0B" }} />
+                                  <Message sx={{ color: "#F2A900" }} />
                                 </InputAdornment>
                               ),
                             }}
                             sx={{
                               "& .MuiOutlinedInput-root": {
                                 "& fieldset": { borderWidth: 2, borderColor: "rgba(245, 158, 11, 0.3)" },
-                                "&:hover fieldset": { borderColor: "#F59E0B" },
-                                "&.Mui-focused fieldset": { borderColor: "#F59E0B" },
+                                "&:hover fieldset": { borderColor: "#F2A900" },
+                                "&.Mui-focused fieldset": { borderColor: "#F2A900" },
                               },
                             }}
                           />
@@ -565,13 +565,13 @@ const socialLinks = [
                               fullWidth
                               endIcon={<Send />}
                               sx={{
-                                background: "linear-gradient(135deg, #FF3D71 0%, #8B5CF6 100%)",
+                                background: "linear-gradient(135deg, #B83227 0%, #2E7D32 100%)",
                                 py: 2,
                                 fontSize: "1.1rem",
                                 fontWeight: 700,
-                                boxShadow: "0 12px 32px rgba(255, 61, 113, 0.4)",
+                                boxShadow: "0 12px 32px rgba(184, 50, 39, 0.4)",
                                 "&:hover": {
-                                  boxShadow: "0 16px 40px rgba(255, 61, 113, 0.5)",
+                                  boxShadow: "0 16px 40px rgba(184, 50, 39, 0.5)",
                                 },
                               }}
                             >

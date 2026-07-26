@@ -118,7 +118,7 @@ export default function ProfilePage() {
       <Box
         sx={{
           position: "relative",
-          background: "linear-gradient(135deg, #FF3D71 0%, #8B5CF6 50%, #00D9FF 100%)",
+          background: "linear-gradient(135deg, #B83227 0%, #2E7D32 50%, #F2A900 100%)",
           py: 8,
           overflow: "hidden",
         }}
@@ -285,7 +285,7 @@ export default function ProfilePage() {
                 bgcolor: "primary.main", 
                 color: "#fff", 
                 p: 2,
-                background: "linear-gradient(135deg, #FF3D71 0%, #FF6B9D 100%)",
+                background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
               }}>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
                   👤 Personal Information
@@ -344,7 +344,7 @@ export default function ProfilePage() {
                         variant="contained" 
                         onClick={handleSaveProfile}
                         sx={{
-                          background: "linear-gradient(135deg, #00C853 0%, #00E676 100%)",
+                          background: "linear-gradient(135deg, #2E7D32 0%, #5EA85F 100%)",
                           fontWeight: 700,
                         }}
                       >
@@ -378,7 +378,7 @@ export default function ProfilePage() {
                 bgcolor: "secondary.main", 
                 color: "#fff", 
                 p: 2,
-                background: "linear-gradient(135deg, #00D9FF 0%, #5CE1E6 100%)",
+                background: "linear-gradient(135deg, #F2A900 0%, #FFD166 100%)",
               }}>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
                   📍 Saved Addresses
@@ -392,7 +392,7 @@ export default function ProfilePage() {
                       variant="contained"
                       onClick={() => setAddressDialog(true)}
                       sx={{
-                        background: "linear-gradient(135deg, #00D9FF 0%, #5CE1E6 100%)",
+                        background: "linear-gradient(135deg, #F2A900 0%, #FFD166 100%)",
                         fontWeight: 700,
                       }}
                     >
@@ -434,7 +434,7 @@ export default function ProfilePage() {
                             borderColor: address.isDefault ? "primary.main" : "divider",
                             borderRadius: 3,
                             position: "relative",
-                            bgcolor: address.isDefault ? "rgba(255, 61, 113, 0.05)" : "transparent",
+                            bgcolor: address.isDefault ? "rgba(184, 50, 39, 0.05)" : "transparent",
                           }}
                         >
                       <Box sx={{ display: "flex", alignItems: "start", gap: 2 }}>
@@ -503,7 +503,7 @@ export default function ProfilePage() {
                 mb: 3,
                 border: "2px solid transparent",
                 borderRadius: 4,
-                background: "linear-gradient(135deg, #FF6B35 0%, #6A0572 100%)",
+                background: "linear-gradient(135deg, #B83227 0%, #7F1D18 100%)",
                 color: "#fff",
                 overflow: "hidden",
                 position: "relative",
@@ -583,7 +583,7 @@ export default function ProfilePage() {
                 bgcolor: "primary.main", 
                 color: "#fff", 
                 p: 2,
-                background: "linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%)",
+                background: "linear-gradient(135deg, #2E7D32 0%, #5EA85F 100%)",
               }}>
                 <Typography variant="h6" sx={{ fontWeight: 700 }}>
                   \u26a1 Quick Actions

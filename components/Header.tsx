@@ -100,7 +100,7 @@ export default function Header() {
         borderBottom: scrolled ? "none" : "1px solid",
         borderColor: "divider",
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-        boxShadow: scrolled ? "0 4px 20px rgba(255, 61, 113, 0.1)" : "none",
+        boxShadow: scrolled ? "0 4px 20px rgba(184, 50, 39, 0.1)" : "none",
       }}
     >
       <Container maxWidth="xl">
@@ -128,9 +128,9 @@ export default function Header() {
                   variant="h5"
                   sx={{
                     fontWeight: 800,
-                    letterSpacing: "-0.02em",
+                    letterSpacing: "0",
                     fontSize: { xs: "1.3rem", md: "1.5rem" },
-                    background: "linear-gradient(135deg, #FF3D71 0%, #8B5CF6 100%)",
+                    background: "linear-gradient(135deg, #B83227 0%, #2E7D32 100%)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
@@ -172,7 +172,7 @@ export default function Header() {
                       position: "relative",
                       "&:hover": {
                         color: "primary.main",
-                        bgcolor: "rgba(255, 61, 113, 0.05)",
+                        bgcolor: "rgba(184, 50, 39, 0.05)",
                       },
                       "&::after": isActive(link.href) ? {
                         content: '""',
@@ -206,12 +206,12 @@ export default function Header() {
                   px: 1.5,
                   py: 0.5,
                   borderRadius: 2,
-                  bgcolor: "rgba(0, 217, 255, 0.1)",
+                  bgcolor: "rgba(242, 169, 0, 0.1)",
                   fontWeight: 700,
                   fontSize: "0.75rem",
                   color: "text.primary",
                   "&:hover": {
-                    bgcolor: "rgba(0, 217, 255, 0.2)",
+                    bgcolor: "rgba(242, 169, 0, 0.2)",
                   },
                 }}
               >
@@ -225,9 +225,9 @@ export default function Header() {
                 onClick={toggle}
                 size="small"
                 sx={{
-                  bgcolor: "rgba(255, 61, 113, 0.1)",
+                  bgcolor: "rgba(184, 50, 39, 0.1)",
                   "&:hover": {
-                    bgcolor: "rgba(255, 61, 113, 0.2)",
+                    bgcolor: "rgba(184, 50, 39, 0.2)",
                   },
                 }}
               >
@@ -241,9 +241,9 @@ export default function Header() {
                 <IconButton
                   size="small"
                   sx={{
-                    bgcolor: cartItemsCount > 0 ? "rgba(255, 61, 113, 0.1)" : "transparent",
+                    bgcolor: cartItemsCount > 0 ? "rgba(184, 50, 39, 0.1)" : "transparent",
                     "&:hover": {
-                      bgcolor: "rgba(255, 61, 113, 0.2)",
+                      bgcolor: "rgba(184, 50, 39, 0.2)",
                     },
                   }}
                 >
@@ -378,10 +378,10 @@ export default function Header() {
                     px: 2.5,
                     py: 0.8,
                     fontWeight: 700,
-                    background: "linear-gradient(135deg, #FF3D71 0%, #FF6B9D 100%)",
-                    boxShadow: "0 4px 12px rgba(255, 61, 113, 0.3)",
+                    background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
+                    boxShadow: "0 4px 12px rgba(184, 50, 39, 0.3)",
                     "&:hover": {
-                      boxShadow: "0 6px 20px rgba(255, 61, 113, 0.4)",
+                      boxShadow: "0 6px 20px rgba(184, 50, 39, 0.4)",
                     },
                   }}
                 >
@@ -395,9 +395,9 @@ export default function Header() {
               <IconButton
                 onClick={() => setMobileOpen(true)}
                 sx={{
-                  bgcolor: "rgba(255, 61, 113, 0.1)",
+                  bgcolor: "rgba(184, 50, 39, 0.1)",
                   "&:hover": {
-                    bgcolor: "rgba(255, 61, 113, 0.2)",
+                    bgcolor: "rgba(184, 50, 39, 0.2)",
                   },
                 }}
               >
@@ -447,9 +447,9 @@ export default function Header() {
                 mb: 3,
                 p: 2,
                 borderRadius: 3,
-                background: "linear-gradient(135deg, rgba(255, 61, 113, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%)",
+                background: "linear-gradient(135deg, rgba(184, 50, 39, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%)",
                 border: "1px solid",
-                borderColor: "rgba(255, 61, 113, 0.2)",
+                borderColor: "rgba(184, 50, 39, 0.2)",
               }}
             >
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
@@ -486,8 +486,8 @@ export default function Header() {
               sx={{
                 borderRadius: 2,
                 mb: 1,
-                bgcolor: pathname === "/" ? "rgba(255, 61, 113, 0.1)" : "transparent",
-                "&:hover": { bgcolor: "rgba(255, 61, 113, 0.05)" },
+                bgcolor: pathname === "/" ? "rgba(184, 50, 39, 0.1)" : "transparent",
+                "&:hover": { bgcolor: "rgba(184, 50, 39, 0.05)" },
               }}
             >
               <ListItemIcon>
@@ -510,8 +510,8 @@ export default function Header() {
                 sx={{
                   borderRadius: 2,
                   mb: 1,
-                  bgcolor: isActive(link.href) ? "rgba(255, 61, 113, 0.1)" : "transparent",
-                  "&:hover": { bgcolor: "rgba(255, 61, 113, 0.05)" },
+                  bgcolor: isActive(link.href) ? "rgba(184, 50, 39, 0.1)" : "transparent",
+                  "&:hover": { bgcolor: "rgba(184, 50, 39, 0.05)" },
                 }}
               >
                 <ListItemIcon>
@@ -584,7 +584,7 @@ export default function Header() {
                 py: 1.5,
                 borderRadius: 2,
                 fontWeight: 700,
-                background: "linear-gradient(135deg, #FF3D71 0%, #FF6B9D 100%)",
+                background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
               }}
             >
               {t("header.signIn")}

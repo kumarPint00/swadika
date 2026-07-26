@@ -31,7 +31,7 @@ export default function HomePage() {
           minHeight: "90vh",
           display: "flex",
           alignItems: "center",
-          background: "linear-gradient(135deg, #FF6B35 0%, #6A0572 100%)",
+          background: "linear-gradient(135deg, #B83227 0%, #7F1D18 100%)",
           overflow: "hidden",
         }}
       >
@@ -138,7 +138,7 @@ export default function HomePage() {
                       size="large"
                       sx={{ 
                         bgcolor: "#fff",
-                        color: "#FF6B35",
+                        color: "#B83227",
                         px: 5,
                         py: 2,
                         fontSize: "1.1rem",
@@ -234,7 +234,7 @@ export default function HomePage() {
                         position: "absolute",
                         top: -20,
                         right: -20,
-                        bgcolor: "#00C853",
+                        bgcolor: "#2E7D32",
                         color: "#fff",
                         px: 3,
                         py: 1.5,
@@ -399,7 +399,7 @@ export default function HomePage() {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           sx={{
-            background: "linear-gradient(135deg, #6A0572 0%, #FF6B35 100%)",
+            background: "linear-gradient(135deg, #7F1D18 0%, #B83227 100%)",
             borderRadius: 4,
             p: { xs: 6, md: 10 },
             textAlign: "center",
@@ -440,7 +440,7 @@ export default function HomePage() {
                   size="large"
                   sx={{ 
                     bgcolor: "#fff",
-                    color: "#6A0572",
+                    color: "#7F1D18",
                     px: 5,
                     py: 1.8,
                     fontSize: "1.1rem",

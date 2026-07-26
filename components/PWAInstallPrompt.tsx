@@ -91,7 +91,7 @@ export default function PWAInstallPrompt() {
             sx={{
               p: 2.5,
               borderRadius: 3,
-              background: "linear-gradient(135deg, #FF6B35 0%, #6A0572 100%)",
+              background: "linear-gradient(135deg, #B83227 0%, #7F1D18 100%)",
               color: "#fff",
               position: "relative",
             }}
@@ -142,7 +142,7 @@ export default function PWAInstallPrompt() {
                     onClick={handleInstall}
                     sx={{
                       bgcolor: isDark ? "background.paper" : "common.white",
-                      color: "#FF6B35",
+                      color: "#B83227",
                       fontWeight: 700,
                       "&:hover": { bgcolor: isDark ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.9)" },
                     }}

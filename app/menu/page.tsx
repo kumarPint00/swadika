@@ -50,6 +50,22 @@ const MotionCard = motion(Card);
 const MotionBox = motion(Box);
 const MotionChip = motion(Chip);
 
+const CATEGORY_ORDER = [
+  "Combo Meals",
+  "Quick Meals",
+  "Gym Meals",
+  "Air Fryer Specials",
+  "Snacks",
+  "Main Course",
+  "Rice & Biryani",
+  "Breads",
+  "Regional Delights",
+  "Sides",
+  "Desserts",
+  "Beverages",
+  "Add-ons",
+];
+
 export default function MenuPage() {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
@@ -62,7 +78,21 @@ export default function MenuPage() {
   const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
   const { add } = useCart();
   
-  const categories = ["All", ...getAllCategories()];
+  const categoryCounts = useMemo(() => {
+    return menuData.reduce<Record<string, number>>((counts, dish) => {
+      counts[dish.category] = (counts[dish.category] ?? 0) + 1;
+      return counts;
+    }, {});
+  }, []);
+
+  const categories = useMemo(() => {
+    const allCategories = getAllCategories();
+    const ordered = CATEGORY_ORDER.filter((categoryName) => allCategories.includes(categoryName));
+    const remaining = allCategories
+      .filter((categoryName) => !CATEGORY_ORDER.includes(categoryName))
+      .sort();
+    return ["All", ...ordered, ...remaining];
+  }, []);
 
   const filteredDishes = useMemo(() => {
     let dishes = menuData;
@@ -122,7 +152,7 @@ export default function MenuPage() {
       {/* Hero Section */}
       <Box
         sx={{
-          background: "linear-gradient(135deg, #FF6B35 0%, #6A0572 100%)",
+          background: "linear-gradient(135deg, #B83227 0%, #7F1D18 100%)",
           color: "#fff",
           py: { xs: 8, md: 10 },
           position: "relative",
@@ -209,11 +239,21 @@ export default function MenuPage() {
 
       {/* Filters */}
       <Container maxWidth="lg" sx={{ mt: -4, position: "relative", zIndex: 10 }}>
-        <Card sx={{ p: 3, boxShadow: "0 8px 32px rgba(255,107,53,0.12)" }}>
+        <Card sx={{ p: 3, boxShadow: "0 8px 32px rgba(184,50,39,0.12)" }}>
           <Stack direction={{ xs: "column", md: "row" }} spacing={3} alignItems="center">
             {/* Category Pills */}
-            <Box sx={{ flex: 1, overflowX: "auto", width: "100%" }}>
-              <Stack direction="row" spacing={1} sx={{ minWidth: "max-content", pb: 1 }}>
+            <Box
+              sx={{
+                flex: 1,
+                width: "100%",
+              }}
+            >
+              <Stack
+                direction="row"
+                spacing={1}
+                useFlexGap
+                sx={{ flexWrap: "wrap", justifyContent: "center", pb: 1 }}
+              >
                 {categories.map((cat, index) => (
                   <MotionChip
                     key={cat}
@@ -222,13 +262,14 @@ export default function MenuPage() {
                     transition={{ delay: index * 0.05 }}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    label={cat}
+                    label={cat === "All" ? `All (${menuData.length})` : `${cat} (${categoryCounts[cat] ?? 0})`}
                     onClick={() => setCategory(cat)}
                     color={category === cat ? "primary" : "default"}
                     sx={{
                       cursor: "pointer",
                       fontWeight: category === cat ? 700 : 500,
                       fontSize: "0.9rem",
+                      minWidth: { xs: "calc(50% - 8px)", sm: 150 },
                       bgcolor: category === cat 
                         ? undefined 
                         : isDark 
@@ -300,7 +341,7 @@ export default function MenuPage() {
                     cursor: "pointer",
                     position: "relative",
                     overflow: "hidden",
-                    bgcolor: isDark ? "#1A1F3A" : "background.paper",
+                    bgcolor: isDark ? "#24130E" : "background.paper",
                   }}
                   onClick={() => setSelectedDish(dish)}
                 >
@@ -325,14 +366,14 @@ export default function MenuPage() {
                           icon={<LocalFireDepartment sx={{ fontSize: 16 }} />}
                           label={t("menu.bestseller")}
                           size="small"
-                          sx={{ bgcolor: "#FF6B35", color: "#fff", fontWeight: 700 }}
+                          sx={{ bgcolor: "#B83227", color: "#fff", fontWeight: 700 }}
                         />
                       )}
                       {dish.isNew && (
                         <Chip
                           label={t("menu.newItem")}
                           size="small"
-                          sx={{ bgcolor: "#00C853", color: "#fff", fontWeight: 700 }}
+                          sx={{ bgcolor: "#2E7D32", color: "#fff", fontWeight: 700 }}
                         />
                       )}
                     </Box>
@@ -353,7 +394,7 @@ export default function MenuPage() {
                       size="small"
                     >
                       {favorites.includes(dish.id) ? (
-                        <Favorite sx={{ color: "#FF6B35" }} />
+                        <Favorite sx={{ color: "#B83227" }} />
                       ) : (
                         <FavoriteBorder />
                       )}
@@ -368,7 +409,7 @@ export default function MenuPage() {
                         width: 20,
                         height: 20,
                         border: "2px solid",
-                        borderColor: dish.isVeg ? "#00C853" : "#D32F2F",
+                        borderColor: dish.isVeg ? "#2E7D32" : "#D32F2F",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -380,7 +421,7 @@ export default function MenuPage() {
                           width: 10,
                           height: 10,
                           borderRadius: "50%",
-                          bgcolor: dish.isVeg ? "#00C853" : "#D32F2F",
+                          bgcolor: dish.isVeg ? "#2E7D32" : "#D32F2F",
                         }}
                       />
                     </Box>
@@ -389,12 +430,12 @@ export default function MenuPage() {
                   <CardContent sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
                     {/* Name & Rating */}
                     <Box sx={{ mb: 1 }}>
-                      <Typography variant="h6" sx={{ mb: 0.5, fontWeight: 700, color: isDark ? "#F8F9FA" : "#0A0E27" }}>
+                      <Typography variant="h6" sx={{ mb: 0.5, fontWeight: 700, color: isDark ? "#FFF8EC" : "#2B1A12" }}>
                         {dish.name}
                       </Typography>
                       <Stack direction="row" spacing={1} alignItems="center">
                         <Rating value={dish.rating} precision={0.1} size="small" readOnly />
-                        <Typography variant="body2" sx={{ color: isDark ? "#F8F9FA" : "#0A0E27", fontWeight: 600 }}>
+                        <Typography variant="body2" sx={{ color: isDark ? "#FFF8EC" : "#2B1A12", fontWeight: 600 }}>
                           {dish.rating}
                         </Typography>
                       </Stack>
@@ -522,7 +563,7 @@ export default function MenuPage() {
                     <Chip icon={<LocalFireDepartment />} label={t("menu.bestseller")} color="primary" size="small" />
                   )}
                   {selectedDish.isNew && (
-                    <Chip label={t("menu.newItem")} sx={{ bgcolor: "#00C853", color: "#fff" }} size="small" />
+                    <Chip label={t("menu.newItem")} sx={{ bgcolor: "#2E7D32", color: "#fff" }} size="small" />
                   )}
                   <Chip label={selectedDish.isVeg ? `🌱 ${t("menu.veg")}` : `🍗 ${t("menu.nonVeg")}`} size="small" />
                 </Stack>

@@ -42,22 +42,47 @@ const MotionCard = motion(Card);
 const MotionBox = motion(Box);
 const MotionChip = motion(Chip);
 
+const CATEGORY_ORDER = [
+  "Combo Meals",
+  "Quick Meals",
+  "Gym Meals",
+  "Air Fryer Specials",
+  "Snacks",
+  "Main Course",
+  "Rice & Biryani",
+  "Breads",
+  "Regional Delights",
+  "Sides",
+  "Desserts",
+  "Beverages",
+  "Add-ons",
+];
+
 export default function BlogPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   
-  // Filter dishes that have complete recipe information
   const recipeDishes = useMemo(() => 
-    menuData.filter(d => d.story && d.ingredients && d.instructions), 
+    menuData.filter(d => d.story && (d.ingredients?.length ?? 0) > 0 && (d.instructions?.length ?? 0) > 0),
     []
   );
   
-  // Use sorted array to ensure consistent order on server and client
+  const categoryCounts = useMemo(() => {
+    return recipeDishes.reduce<Record<string, number>>((counts, dish) => {
+      counts[dish.category] = (counts[dish.category] ?? 0) + 1;
+      return counts;
+    }, {});
+  }, [recipeDishes]);
+
   const categories = useMemo(() => {
-    const uniqueCategories = Array.from(new Set(recipeDishes.map(d => d.category))).sort();
-    return ["All", ...uniqueCategories];
+    const uniqueCategories = Array.from(new Set(recipeDishes.map(d => d.category)));
+    const ordered = CATEGORY_ORDER.filter((categoryName) => uniqueCategories.includes(categoryName));
+    const remaining = uniqueCategories
+      .filter((categoryName) => !CATEGORY_ORDER.includes(categoryName))
+      .sort();
+    return ["All", ...ordered, ...remaining];
   }, [recipeDishes]);
   
   const filteredDishes = useMemo(() => {
@@ -88,7 +113,7 @@ export default function BlogPage() {
   return (
     <Box 
       sx={{ 
-        background: "linear-gradient(180deg, rgba(255, 61, 113, 0.03) 0%, rgba(0, 217, 255, 0.03) 100%)",
+        background: "linear-gradient(180deg, rgba(184, 50, 39, 0.03) 0%, rgba(242, 169, 0, 0.03) 100%)",
         minHeight: "100vh", 
         py: 8,
         position: "relative",
@@ -113,7 +138,7 @@ export default function BlogPage() {
           width: "400px",
           height: "400px",
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(255, 61, 113, 0.1) 0%, rgba(255, 61, 113, 0) 70%)",
+          background: "radial-gradient(circle, rgba(184, 50, 39, 0.1) 0%, rgba(184, 50, 39, 0) 70%)",
           filter: "blur(60px)",
           zIndex: 0,
         }}
@@ -135,7 +160,7 @@ export default function BlogPage() {
           width: "500px",
           height: "500px",
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(0, 217, 255, 0.1) 0%, rgba(0, 217, 255, 0) 70%)",
+          background: "radial-gradient(circle, rgba(242, 169, 0, 0.1) 0%, rgba(242, 169, 0, 0) 70%)",
           filter: "blur(60px)",
           zIndex: 0,
         }}
@@ -168,8 +193,8 @@ export default function BlogPage() {
                 width: 100,
                 height: 100,
                 borderRadius: "24px",
-                background: "linear-gradient(135deg, #FF3D71 0%, #00D9FF 100%)",
-                boxShadow: "0 12px 40px rgba(255, 61, 113, 0.3)",
+                background: "linear-gradient(135deg, #B83227 0%, #F2A900 100%)",
+                boxShadow: "0 12px 40px rgba(184, 50, 39, 0.3)",
                 mb: 3,
               }}
             >
@@ -182,7 +207,7 @@ export default function BlogPage() {
             sx={{ 
               mb: 2, 
               fontWeight: 800,
-              background: "linear-gradient(135deg, #FF3D71 0%, #00D9FF 100%)",
+              background: "linear-gradient(135deg, #B83227 0%, #F2A900 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -201,7 +226,7 @@ export default function BlogPage() {
                 label={`${recipeDishes.length} recipes`} 
                 size="small" 
                 sx={{ 
-                  background: "linear-gradient(135deg, #FF3D71 0%, #FF6B9D 100%)",
+                  background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
                   color: "#fff",
                   fontWeight: 700,
                   mx: 1,
@@ -231,10 +256,10 @@ export default function BlogPage() {
                   transition: "all 0.3s ease",
                   "&:hover": {
                     background: "#fff",
-                    boxShadow: "0 8px 24px rgba(255, 61, 113, 0.15)",
+                    boxShadow: "0 8px 24px rgba(184, 50, 39, 0.15)",
                   },
                   "&.Mui-focused": {
-                    boxShadow: "0 8px 32px rgba(255, 61, 113, 0.25)",
+                    boxShadow: "0 8px 32px rgba(184, 50, 39, 0.25)",
                   },
                 },
               }} 
@@ -253,7 +278,14 @@ export default function BlogPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", justifyContent: "center" }}
+            sx={{
+              display: "flex",
+              gap: 1.5,
+              flexWrap: "wrap",
+              justifyContent: "center",
+              px: 1,
+              pb: 0.5,
+            }}
           >
             {categories.map((c, index) => (
               <MotionChip 
@@ -263,27 +295,28 @@ export default function BlogPage() {
                 transition={{ delay: 0.4 + index * 0.05 }}
                 whileHover={{ scale: 1.1, y: -3 }}
                 whileTap={{ scale: 0.95 }}
-                label={c} 
+                label={c === "All" ? `All (${recipeDishes.length})` : `${c} (${categoryCounts[c] ?? 0})`}
                 onClick={() => setSelectedCategory(c)} 
                 sx={{ 
                   cursor: "pointer",
                   fontWeight: 600,
                   fontSize: "0.9rem",
+                  minWidth: { xs: "calc(50% - 12px)", sm: 150 },
                   px: 2,
                   py: 2.5,
                   borderRadius: "12px",
                   transition: "all 0.3s ease",
                   ...(selectedCategory === c ? {
-                    background: "linear-gradient(135deg, #FF3D71 0%, #FF6B9D 100%)",
+                    background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
                     color: "#fff",
-                    boxShadow: "0 6px 20px rgba(255, 61, 113, 0.4)",
+                    boxShadow: "0 6px 20px rgba(184, 50, 39, 0.4)",
                   } : {
                     background: "rgba(255, 255, 255, 0.8)",
                     border: "2px solid",
-                    borderColor: "rgba(255, 61, 113, 0.2)",
+                    borderColor: "rgba(184, 50, 39, 0.2)",
                     "&:hover": {
                       borderColor: "primary.main",
-                      background: "rgba(255, 61, 113, 0.1)",
+                      background: "rgba(184, 50, 39, 0.1)",
                     },
                   }),
                 }} 
@@ -310,8 +343,8 @@ export default function BlogPage() {
               px: 3,
               py: 1.5,
               borderRadius: "12px",
-              background: "linear-gradient(135deg, rgba(255, 61, 113, 0.1) 0%, rgba(0, 217, 255, 0.1) 100%)",
-              border: "1px solid rgba(255, 61, 113, 0.2)",
+              background: "linear-gradient(135deg, rgba(184, 50, 39, 0.1) 0%, rgba(242, 169, 0, 0.1) 100%)",
+              border: "1px solid rgba(184, 50, 39, 0.2)",
             }}
           >
             <Typography variant="body1" sx={{ fontWeight: 600 }}>
@@ -326,9 +359,9 @@ export default function BlogPage() {
                 px: 3,
                 py: 1.5,
                 borderRadius: "12px",
-                background: "linear-gradient(135deg, #FF3D71 0%, #FF6B9D 100%)",
+                background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
                 color: "#fff",
-                boxShadow: "0 4px 12px rgba(255, 61, 113, 0.3)",
+                boxShadow: "0 4px 12px rgba(184, 50, 39, 0.3)",
               }}
             >
               <Typography variant="body1" sx={{ fontWeight: 600 }}>
@@ -355,12 +388,12 @@ export default function BlogPage() {
                 }} 
                 whileHover={{ 
                   y: -8,
-                  boxShadow: "0 24px 48px rgba(255, 61, 113, 0.2)",
+                  boxShadow: "0 24px 48px rgba(184, 50, 39, 0.2)",
                 }}
                 elevation={0} 
                 sx={{ 
                   border: "2px solid",
-                  borderColor: "rgba(255, 61, 113, 0.1)",
+                  borderColor: "rgba(184, 50, 39, 0.1)",
                   borderRadius: "24px",
                   overflow: "hidden",
                   background: "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%)",
@@ -411,7 +444,7 @@ export default function BlogPage() {
                       }}
                     >
                       {favorites.includes(dish.id) ? (
-                        <Favorite sx={{ color: "#FF3D71" }} />
+                        <Favorite sx={{ color: "#B83227" }} />
                       ) : (
                         <FavoriteBorder />
                       )}
@@ -479,10 +512,10 @@ export default function BlogPage() {
                             label={dish.category} 
                             size="small" 
                             sx={{
-                              background: "linear-gradient(135deg, #00D9FF 0%, #5CE1E6 100%)",
+                              background: "linear-gradient(135deg, #F2A900 0%, #FFD166 100%)",
                               color: "#fff",
                               fontWeight: 600,
-                              boxShadow: "0 4px 12px rgba(0, 217, 255, 0.3)",
+                              boxShadow: "0 4px 12px rgba(242, 169, 0, 0.3)",
                             }}
                           />
                           <Chip 
@@ -491,7 +524,7 @@ export default function BlogPage() {
                             sx={{
                               fontWeight: 600,
                               ...(dish.isVeg ? {
-                                background: "linear-gradient(135deg, #00C853 0%, #34D399 100%)",
+                                background: "linear-gradient(135deg, #2E7D32 0%, #5EA85F 100%)",
                                 color: "#fff",
                               } : {
                                 background: "linear-gradient(135deg, #EF4444 0%, #F87171 100%)",
@@ -517,7 +550,7 @@ export default function BlogPage() {
                           sx={{ 
                             mb: 1.5, 
                             fontWeight: 800,
-                            background: "linear-gradient(135deg, #FF3D71 0%, #00D9FF 100%)",
+                            background: "linear-gradient(135deg, #B83227 0%, #F2A900 100%)",
                             WebkitBackgroundClip: "text",
                             WebkitTextFillColor: "transparent",
                             backgroundClip: "text",
@@ -536,7 +569,7 @@ export default function BlogPage() {
                           flexWrap: "wrap",
                           p: 2,
                           borderRadius: "12px",
-                          background: "linear-gradient(135deg, rgba(255, 61, 113, 0.05) 0%, rgba(0, 217, 255, 0.05) 100%)",
+                          background: "linear-gradient(135deg, rgba(184, 50, 39, 0.05) 0%, rgba(242, 169, 0, 0.05) 100%)",
                         }}>
                           <Box>
                             <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
@@ -555,7 +588,7 @@ export default function BlogPage() {
                               variant="h6" 
                               sx={{ 
                                 fontWeight: 800,
-                                background: "linear-gradient(135deg, #FF3D71 0%, #FF6B9D 100%)",
+                                background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
                                 WebkitBackgroundClip: "text",
                                 WebkitTextFillColor: "transparent",
                                 backgroundClip: "text",
@@ -588,7 +621,7 @@ export default function BlogPage() {
                             elevation={0} 
                             sx={{ 
                               border: "2px solid",
-                              borderColor: "rgba(255, 61, 113, 0.15)",
+                              borderColor: "rgba(184, 50, 39, 0.15)",
                               borderRadius: "16px !important",
                               mb: 2,
                               background: "linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.6) 100%)",
@@ -601,7 +634,7 @@ export default function BlogPage() {
                               expandIcon={<ExpandMore sx={{ color: "primary.main" }} />}
                               sx={{
                                 "&:hover": {
-                                  background: "rgba(255, 61, 113, 0.05)",
+                                  background: "rgba(184, 50, 39, 0.05)",
                                 },
                               }}
                             >
@@ -617,7 +650,7 @@ export default function BlogPage() {
                                 <Box sx={{ 
                                   p: 2, 
                                   borderRadius: "12px", 
-                                  background: "linear-gradient(135deg, rgba(0, 217, 255, 0.1) 0%, rgba(0, 217, 255, 0.05) 100%)",
+                                  background: "linear-gradient(135deg, rgba(242, 169, 0, 0.1) 0%, rgba(242, 169, 0, 0.05) 100%)",
                                   mb: 1,
                                 }}>
                                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -629,7 +662,7 @@ export default function BlogPage() {
                                 <Box sx={{ 
                                   p: 2, 
                                   borderRadius: "12px", 
-                                  background: "linear-gradient(135deg, rgba(255, 61, 113, 0.1) 0%, rgba(255, 61, 113, 0.05) 100%)",
+                                  background: "linear-gradient(135deg, rgba(184, 50, 39, 0.1) 0%, rgba(184, 50, 39, 0.05) 100%)",
                                 }}>
                                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
                                     🍽️ Traditional Serving: <span style={{ fontWeight: 400 }}>{dish.traditionalServing}</span>
@@ -646,7 +679,7 @@ export default function BlogPage() {
                             elevation={0} 
                             sx={{ 
                               border: "2px solid",
-                              borderColor: "rgba(0, 217, 255, 0.15)",
+                              borderColor: "rgba(242, 169, 0, 0.15)",
                               borderRadius: "16px !important",
                               mb: 2,
                               background: "linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.6) 100%)",
@@ -658,7 +691,7 @@ export default function BlogPage() {
                               expandIcon={<ExpandMore sx={{ color: "secondary.main" }} />}
                               sx={{
                                 "&:hover": {
-                                  background: "rgba(0, 217, 255, 0.05)",
+                                  background: "rgba(242, 169, 0, 0.05)",
                                 },
                               }}
                             >
@@ -670,7 +703,7 @@ export default function BlogPage() {
                                   label={dish.ingredients.length} 
                                   size="small" 
                                   sx={{ 
-                                    background: "linear-gradient(135deg, #00D9FF 0%, #5CE1E6 100%)",
+                                    background: "linear-gradient(135deg, #F2A900 0%, #FFD166 100%)",
                                     color: "#fff",
                                     fontWeight: 700,
                                   }}
@@ -692,7 +725,7 @@ export default function BlogPage() {
                                     sx={{
                                       p: 1.5,
                                       borderRadius: "8px",
-                                      background: "rgba(0, 217, 255, 0.05)",
+                                      background: "rgba(242, 169, 0, 0.05)",
                                       display: "flex",
                                       alignItems: "center",
                                       gap: 1,
@@ -702,7 +735,7 @@ export default function BlogPage() {
                                       width: 8, 
                                       height: 8, 
                                       borderRadius: "50%", 
-                                      background: "linear-gradient(135deg, #00D9FF 0%, #5CE1E6 100%)",
+                                      background: "linear-gradient(135deg, #F2A900 0%, #FFD166 100%)",
                                     }} />
                                     <Typography variant="body2">{ing}</Typography>
                                   </MotionBox>
@@ -727,7 +760,7 @@ export default function BlogPage() {
                             }}
                           >
                             <AccordionSummary 
-                              expandIcon={<ExpandMore sx={{ color: "#F59E0B" }} />}
+                              expandIcon={<ExpandMore sx={{ color: "#F2A900" }} />}
                               sx={{
                                 "&:hover": {
                                   background: "rgba(255, 193, 7, 0.05)",
@@ -742,7 +775,7 @@ export default function BlogPage() {
                                   label={`${dish.instructions.length} steps`} 
                                   size="small" 
                                   sx={{ 
-                                    background: "linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)",
+                                    background: "linear-gradient(135deg, #F2A900 0%, #FFD166 100%)",
                                     color: "#000",
                                     fontWeight: 700,
                                   }}
@@ -764,11 +797,11 @@ export default function BlogPage() {
                                       borderRadius: "12px",
                                       background: i % 2 === 0 
                                         ? "rgba(255, 193, 7, 0.05)" 
-                                        : "rgba(255, 61, 113, 0.05)",
+                                        : "rgba(184, 50, 39, 0.05)",
                                       border: "1px solid",
                                       borderColor: i % 2 === 0 
                                         ? "rgba(255, 193, 7, 0.2)" 
-                                        : "rgba(255, 61, 113, 0.2)",
+                                        : "rgba(184, 50, 39, 0.2)",
                                     }}
                                   >
                                     <Avatar
@@ -776,8 +809,8 @@ export default function BlogPage() {
                                         width: 36,
                                         height: 36,
                                         background: i % 2 === 0 
-                                          ? "linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)"
-                                          : "linear-gradient(135deg, #FF3D71 0%, #FF6B9D 100%)",
+                                          ? "linear-gradient(135deg, #F2A900 0%, #FFD166 100%)"
+                                          : "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
                                         fontWeight: 800,
                                         fontSize: "0.9rem",
                                       }}
@@ -813,7 +846,7 @@ export default function BlogPage() {
                               }}
                             >
                               <AccordionSummary 
-                                expandIcon={<ExpandMore sx={{ color: "#10B981" }} />}
+                                expandIcon={<ExpandMore sx={{ color: "#2E7D32" }} />}
                                 sx={{
                                   "&:hover": {
                                     background: "rgba(16, 185, 129, 0.05)",
@@ -865,7 +898,7 @@ export default function BlogPage() {
                               }}
                             >
                               <AccordionSummary 
-                                expandIcon={<ExpandMore sx={{ color: "#8B5CF6" }} />}
+                                expandIcon={<ExpandMore sx={{ color: "#2E7D32" }} />}
                                 sx={{
                                   "&:hover": {
                                     background: "rgba(139, 92, 246, 0.05)",
@@ -885,7 +918,7 @@ export default function BlogPage() {
                                       label={pair}
                                       size="medium"
                                       sx={{
-                                        background: "linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%)",
+                                        background: "linear-gradient(135deg, #2E7D32 0%, #5EA85F 100%)",
                                         color: "#fff",
                                         fontWeight: 600,
                                         boxShadow: "0 4px 12px rgba(139, 92, 246, 0.3)",
@@ -912,12 +945,12 @@ export default function BlogPage() {
                               px: 4,
                               py: 1.5,
                               borderRadius: "12px",
-                              background: "linear-gradient(135deg, #FF3D71 0%, #FF6B9D 100%)",
-                              boxShadow: "0 8px 24px rgba(255, 61, 113, 0.4)",
+                              background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
+                              boxShadow: "0 8px 24px rgba(184, 50, 39, 0.4)",
                               fontWeight: 700,
                               fontSize: "1rem",
                               "&:hover": {
-                                boxShadow: "0 12px 32px rgba(255, 61, 113, 0.5)",
+                                boxShadow: "0 12px 32px rgba(184, 50, 39, 0.5)",
                               },
                             }}
                           >
@@ -946,7 +979,7 @@ export default function BlogPage() {
                               fontWeight: 700,
                               "&:hover": {
                                 borderWidth: 2,
-                                background: "rgba(255, 61, 113, 0.1)",
+                                background: "rgba(184, 50, 39, 0.1)",
                               },
                             }}
                           >
@@ -993,7 +1026,7 @@ export default function BlogPage() {
                   width: 120,
                   height: 120,
                   borderRadius: "50%",
-                  background: "linear-gradient(135deg, rgba(255, 61, 113, 0.1) 0%, rgba(0, 217, 255, 0.1) 100%)",
+                  background: "linear-gradient(135deg, rgba(184, 50, 39, 0.1) 0%, rgba(242, 169, 0, 0.1) 100%)",
                   mb: 3,
                 }}
               >

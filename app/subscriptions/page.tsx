@@ -47,7 +47,7 @@ const plans = [
     meals: "7 meals",
     save: "₹200",
     icon: <Restaurant sx={{ fontSize: 48 }} />,
-    color: "#00D9FF",
+    color: "#F2A900",
     features: [
       "1 meal per day",
       "Choose from daily menu",
@@ -64,7 +64,7 @@ const plans = [
     meals: "22 meals",
     save: "₹800",
     icon: <Star sx={{ fontSize: 48 }} />,
-    color: "#FF3D71",
+    color: "#B83227",
     features: [
       "Lunch delivery Mon-Sat",
       "Fixed time delivery",
@@ -81,7 +81,7 @@ const plans = [
     meals: "60 meals",
     save: "₹1,500",
     icon: <EmojiEvents sx={{ fontSize: 48 }} />,
-    color: "#F59E0B",
+    color: "#F2A900",
     features: [
       "Lunch & Dinner daily",
       "Customizable menu",
@@ -98,25 +98,25 @@ const benefits = [
     icon: <Timer sx={{ fontSize: 48 }} />, 
     title: "Save Time", 
     desc: "No cooking, no cleanup, no grocery shopping",
-    color: "#00D9FF",
+    color: "#F2A900",
   },
   { 
     icon: <Verified sx={{ fontSize: 48 }} />, 
     title: "Consistent Quality", 
     desc: "Same delicious taste every single day",
-    color: "#00C853",
+    color: "#2E7D32",
   },
   { 
     icon: <MonetizationOn sx={{ fontSize: 48 }} />, 
     title: "Save Money", 
     desc: "Up to 30% cheaper than ordering daily",
-    color: "#F59E0B",
+    color: "#F2A900",
   },
   { 
     icon: <LocalShipping sx={{ fontSize: 48 }} />, 
     title: "Free Delivery", 
     desc: "Zero delivery charges on all subscriptions",
-    color: "#8B5CF6",
+    color: "#2E7D32",
   },
 ];
 
@@ -130,7 +130,7 @@ const benefits = [
           display: "flex",
           alignItems: "center",
           overflow: "hidden",
-          background: "linear-gradient(135deg, #FF3D71 0%, #8B5CF6 50%, #00D9FF 100%)",
+          background: "linear-gradient(135deg, #B83227 0%, #2E7D32 50%, #F2A900 100%)",
         }}
       >
         {/* Animated Background Blobs */}
@@ -174,7 +174,7 @@ const benefits = [
             width: "500px",
             height: "500px",
             borderRadius: "50%",
-            background: "rgba(0, 217, 255, 0.15)",
+            background: "rgba(242, 169, 0, 0.15)",
             filter: "blur(80px)",
           }}
         />
@@ -250,7 +250,7 @@ const benefits = [
             size="small"
             sx={{ 
               mb: 2,
-              background: "linear-gradient(135deg, #FF3D71 0%, #00D9FF 100%)",
+              background: "linear-gradient(135deg, #B83227 0%, #F2A900 100%)",
               color: "#fff",
               fontWeight: 700,
             }}
@@ -260,7 +260,7 @@ const benefits = [
             sx={{ 
               fontWeight: 800,
               mb: 2,
-              background: "linear-gradient(135deg, #FF3D71 0%, #8B5CF6 50%, #00D9FF 100%)",
+              background: "linear-gradient(135deg, #B83227 0%, #2E7D32 50%, #F2A900 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
@@ -378,7 +378,7 @@ const benefits = [
                       label={`Save ${plan.save}`}
                       size="small"
                       sx={{ 
-                        bgcolor: "#00C853",
+                        bgcolor: "#2E7D32",
                         color: "#fff",
                         fontWeight: 700,
                       }}
@@ -464,7 +464,7 @@ const benefits = [
               sx={{ 
                 fontWeight: 800,
                 mb: 2,
-                background: "linear-gradient(135deg, #FF3D71 0%, #00D9FF 100%)",
+                background: "linear-gradient(135deg, #B83227 0%, #F2A900 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
@@ -547,7 +547,7 @@ const benefits = [
         sx={{
           position: "relative",
           py: 12,
-          background: "linear-gradient(135deg, #FF3D71 0%, #8B5CF6 50%, #00D9FF 100%)",
+          background: "linear-gradient(135deg, #B83227 0%, #2E7D32 50%, #F2A900 100%)",
           overflow: "hidden",
         }}
       >
@@ -590,7 +590,7 @@ const benefits = [
                   size="large"
                   sx={{
                     bgcolor: "#fff",
-                    color: "#FF3D71",
+                    color: "#B83227",
                     px: 6,
                     py: 2,
                     fontSize: "1.2rem",

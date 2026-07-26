@@ -172,7 +172,7 @@ class PaymentService {
         contact: customerPhone
       },
       theme: {
-        color: '#FF6B35'
+        color: '#B83227'
       },
       notes: {
         business: 'Swadika Cloud Kitchen'

@@ -1,4 +1,5 @@
 // Complete Swadika Delights Menu with Stories & Recipes
+import { additionalMenuData } from "./additionalMenuData";
 
 export interface Dish {
   id: string;
@@ -2880,7 +2881,8 @@ export const menuData: Dish[] = [
     origin: 'Pan-India',
     traditionalServing: 'Served cold in small bowls',
     pairing: ['Biryani', 'Spicy curries', 'Parathas', 'Any meal']
-  }
+  },
+  ...additionalMenuData,
 ];
 
 // Helper functions

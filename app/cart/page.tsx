@@ -180,7 +180,7 @@ export default function CartPage() {
           contact: address.phone,
           email: user?.email,
         },
-        theme: { color: "#FF6B35" },
+        theme: { color: "#B83227" },
         handler: async (payment: RazorpayResponse) => {
           const verification = await fetch("/api/payments/verify", {
             method: "POST",
