@@ -20,11 +20,13 @@
 .results p {color:var(--sw-muted);font-size:.86rem;margin:0;}
 .results a {display:inline-flex;align-items:center;gap:.3rem;font-weight:750;min-height:42px;text-decoration:underline;text-underline-offset:3px;}
 .grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.7rem,2vw,1.25rem); }
-.card { min-width:0;display:flex;flex-direction:column;border:1px solid var(--sw-line);border-radius:17px;overflow:hidden;background:var(--sw-surface); }
+.card { position:relative; min-width:0;display:flex;flex-direction:column;border:1px solid var(--sw-line);border-radius:17px;overflow:hidden;background:var(--sw-surface); }
 .photo,.dialogPhoto { position:relative;background:#e3d9c0;aspect-ratio:1.7; }
 .photo img,.dialogPhoto img { object-fit:cover; }
 .save { position:absolute;right:.55rem;top:.55rem;border:none;border-radius:100%;height:42px;width:42px;display:grid;place-items:center;background:#fff8ed;color:#773b29; }
 .cardBody {display:flex;flex-direction:column;flex:1;min-width:0;padding:.85rem .95rem;}
+.textCard .tags,.textCard h2 {padding-right:2.75rem;}
+.textCard .save {background:var(--sw-wash);}
 .cardBody h2 {margin:.2rem 0;line-height:1.08;}
 .cardBody h2 button {text-align:left;font:500 clamp(1.23rem,2.4vw,1.85rem)/1.12 var(--sw-display);border:0;background:none;color:var(--sw-ink);padding:.1rem 0;}
 .cardBody h2 button:hover {text-decoration:underline;text-underline-offset:4px;}
@@ -44,6 +46,7 @@
 .dialogPhoto {aspect-ratio:2;}
 .dialogClose {position:absolute!important;top:.45rem;right:.45rem;background:#fff8e7!important;color:#243821!important;}
 .dialogBody {color:var(--sw-ink);background:var(--sw-surface);overflow-wrap:anywhere;}
+.dialogText .eyebrow,.dialogText h2 {padding-right:2.6rem;}
 .dialogBody h2 {font:500 clamp(1.65rem,4vw,2.6rem)/1.05 var(--sw-display);margin:.25rem 0;}
 .dialogBody p {margin:.4rem 0;}
 .dialogBody .detailFacts {font-size:.83rem;color:var(--sw-muted);}
@@ -55,7 +58,7 @@
 @media(max-width:900px) {.toast{bottom:calc(63px + env(safe-area-inset-bottom));}.page{padding-top:.8rem;}}
 @media(max-width:620px) {.intro{grid-template-columns:minmax(0,1fr);border-radius:16px;}.sort{margin-left:0;}}
 @media(max-width:575px) {
- .grid{grid-template-columns:minmax(0,1fr);}.card{display:grid;grid-template-columns:minmax(105px,.68fr) minmax(0,1fr);}
+ .grid{grid-template-columns:minmax(0,1fr);}.withPhoto{display:grid;grid-template-columns:minmax(105px,.68fr) minmax(0,1fr);}.withPhoto .save{left:.45rem;right:auto;}
  .photo{aspect-ratio:auto;min-height:150px;}.cardBody{padding:.55rem .63rem;}.cardBody h2 button{font-size:1.3rem;}.save{width:40px;height:40px;}
  .cardFoot button{min-height:42px;}
 }

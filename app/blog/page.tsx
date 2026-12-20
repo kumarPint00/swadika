@@ -1,5 +1,6 @@
 "use client";
 import FoodPhoto from "@/components/FoodPhoto";
+import { getDishPhoto } from "@/lib/domain/dishPhotos";
 import {
   Box,
   Container,
@@ -413,10 +414,11 @@ export default function BlogPage() {
           </MotionBox>
           <Grid container spacing={4}>
             <AnimatePresence mode="wait">
-              {filteredDishes.map((dish, idx) => (
-                <Grid size={{ xs: 12, md: 6 }}>
+              {filteredDishes.map((dish, idx) => {
+                const photo = getDishPhoto(dish.id);
+                return (
+                <Grid key={dish.id} data-dish-id={dish.id} size={{ xs: 12, md: 6 }}>
                   <MotionCard
-                key={dish.id}
                 initial={{ opacity: 0, y: 30, scale: 0.95 }} 
                 animate={{ opacity: 1, y: 0, scale: 1 }} 
                 exit={{ opacity: 0, y: -20, scale: 0.95 }}
@@ -447,15 +449,17 @@ export default function BlogPage() {
                 <Box sx={{ display: "flex", flexDirection: "column" }}>
                   {/* Image Section */}
                   <MotionBox
-                    whileHover={{ scale: 1.05 }}
+                    whileHover={photo ? { scale: 1.05 } : undefined}
                     transition={{ duration: 0.4 }}
                     sx={{ 
                       width: "100%",
                       position: "relative",
                       overflow: "hidden",
+                      minHeight: photo ? undefined : 58,
+                      background: photo ? undefined : "#f2eddf",
                     }}
                   >
-                    <Box sx={{ position: "relative", height: { xs: 190, sm: 240 } }}><FoodPhoto src={dish.image} alt="" /></Box>
+                    {photo && <Box sx={{ position: "relative", height: { xs: 190, sm: 240 }, "& img": { objectFit: "cover" } }}><FoodPhoto src={photo} alt="" /></Box>}
                     
                     {/* Favorite Button Overlay */}
                     <IconButton
@@ -512,8 +516,9 @@ export default function BlogPage() {
                     <Box
                       sx={{
                         position: "absolute",
-                        bottom: 16,
-                        left: 16,
+                        bottom: photo ? 16 : 9,
+                        left: photo ? 16 : "auto",
+                        right: photo ? "auto" : 67,
                         px: 2,
                         py: 1,
                         background: "rgba(0, 0, 0, 0.7)",
@@ -1022,7 +1027,7 @@ export default function BlogPage() {
                 </Box>
                 </MotionCard>
               </Grid>
-            ))}
+            ); })}
           </AnimatePresence>
         </Grid>
         

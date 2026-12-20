@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Dialog, DialogContent, IconButton } from "@mui/material";
 import { Close, Favorite, FavoriteBorder, SearchRounded, ShoppingBagOutlined } from "@mui/icons-material";
 import FoodPhoto from "@/components/FoodPhoto";
+import { getDishPhoto } from "@/lib/domain/dishPhotos";
 import { useCart } from "@/context/CartContext";
 import { useLocale } from "@/context/LocaleContext";
 import { toggleSaved } from "@/lib/domain/storefront";
@@ -38,6 +39,7 @@ function MenuContent() {
   const [feedback, setFeedback] = useState<{text:string;error?:boolean} | null>(null);
   const searchKey = query.toString();
   const savedOnly = savedOverride?.query === searchKey ? savedOverride.enabled : query.get("saved") === "1";
+  const selectedPhoto = selected ? getDishPhoto(selected.id) : undefined;
   const count = cart.reduce((n,item) => n + item.qty,0);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -93,15 +95,15 @@ function MenuContent() {
           <label className={styles.sort}><span>{hi ? "क्रम" : "Sort"}</span><select value={sort} onChange={(event) => { setSort(event.target.value);setLimit(PAGE_SIZE); }}><option value="popular">{t("menu.mostPopular")}</option><option value="price-low">{t("menu.priceLowToHigh")}</option><option value="price-high">{t("menu.priceHighToLow")}</option></select></label>
         </div>
       </section>
-      <div className={styles.results}><p aria-live="polite">{dishes.length} {hi ? "व्यंजन" : (dishes.length === 1 ? "dish" : "dishes")}</p>{count > 0 && <Link href="/cart"><ShoppingBagOutlined fontSize="small" /> {hi ? "कार्ट देखें" : "View cart"} ({count})</Link>}</div>
+      <div className={styles.results}><div><p aria-live="polite">{dishes.length} {hi ? "व्यंजन" : (dishes.length === 1 ? "dish" : "dishes")}</p>{dishes.some((dish) => getDishPhoto(dish.id)) && <p>{hi ? "चित्र केवल व्यंजन दिखाने के लिए हैं।" : "Dish images are illustrative."}</p>}</div>{count > 0 && <Link href="/cart"><ShoppingBagOutlined fontSize="small" /> {hi ? "कार्ट देखें" : "View cart"} ({count})</Link>}</div>
       {dishes.length === 0 ? <section className={styles.empty}><p role="status">{hi ? "कोई व्यंजन नहीं मिला।" : "No dishes match these filters."}</p><button className="sw-outline" type="button" onClick={reset}>{hi ? "फ़िल्टर हटाएँ" : "Reset filters"}</button></section> :
         <div className={styles.grid}>{dishes.slice(0,limit).map((dish,index) => {
           const saved = favorites.includes(dish.id);
           const name = dish.name;
-          return <article className={styles.card} key={dish.id}>
-            <div className={styles.photo}><FoodPhoto src={dish.image} alt="" eager={index < 3} sizes="(max-width: 575px) 35vw, (max-width: 990px) 50vw, 32vw" />
-              <button type="button" className={styles.save} aria-pressed={saved} disabled={!savedReady} aria-label={`${saved ? (hi ? "हटाएँ" : "Unsave") : (hi ? "सहेजें" : "Save")} ${name}`} onClick={() => setFavorites((current) => toggleSaved(current,dish.id))}>{saved ? <Favorite fontSize="small" /> : <FavoriteBorder fontSize="small" />}</button>
-            </div>
+          const photo = getDishPhoto(dish.id);
+          return <article className={`${styles.card} ${photo ? styles.withPhoto : styles.textCard}`} key={dish.id} data-dish-id={dish.id}>
+            {photo && <div className={styles.photo}><FoodPhoto src={photo} alt="" eager={index < 3} sizes="(max-width: 575px) 35vw, (max-width: 990px) 50vw, 32vw" /></div>}
+            <button type="button" className={styles.save} aria-pressed={saved} disabled={!savedReady} aria-label={`${saved ? (hi ? "हटाएँ" : "Unsave") : (hi ? "सहेजें" : "Save")} ${name}`} onClick={() => setFavorites((current) => toggleSaved(current,dish.id))}>{saved ? <Favorite fontSize="small" /> : <FavoriteBorder fontSize="small" />}</button>
             <div className={styles.cardBody}>
               <p className={styles.tags}><span className={dish.isVeg ? styles.veg : styles.nonVeg}>{dish.isVeg ? t("menu.veg") : t("menu.nonVeg")}</span>{dish.isBestseller && <span>{t("menu.bestseller")}</span>}</p>
               <h2><button type="button" onClick={() => setSelected(dish)}>{name}</button></h2>
@@ -114,8 +116,9 @@ function MenuContent() {
       {feedback && <div role={feedback.error ? "alert" : "status"} className={styles.toast}><span>{feedback.text}</span><button type="button" aria-label="Dismiss message" onClick={() => setFeedback(null)}><Close fontSize="small" /></button></div>}
     </div>
     <Dialog open={Boolean(selected)} onClose={() => setSelected(null)} fullWidth maxWidth="sm" aria-labelledby="dish-title">
-      {selected && <><div className={styles.dialogPhoto}><FoodPhoto src={selected.image} alt={selected.name} sizes="600px" /><IconButton aria-label="Close dish details" className={styles.dialogClose} onClick={() => setSelected(null)}><Close /></IconButton></div>
-        <DialogContent className={styles.dialogBody}>
+      {selected && <>{selectedPhoto && <div className={styles.dialogPhoto}><FoodPhoto src={selectedPhoto} alt={hi ? selected.name : `Illustration of ${selected.name}`} sizes="600px" /></div>}
+        <DialogContent className={`${styles.dialogBody} ${selectedPhoto ? "" : styles.dialogText}`}>
+          <IconButton aria-label="Close dish details" className={styles.dialogClose} onClick={() => setSelected(null)}><Close /></IconButton>
           <p className={styles.eyebrow}>{selected.category}</p><h2 id="dish-title">{selected.name}</h2><p>{selected.description}</p>
           <p className={styles.detailFacts}>{selected.isVeg ? t("menu.veg") : t("menu.nonVeg")} · {selected.prepTime} · {hi ? "सर्विंग" : "Serves"} {selected.servings} · {selected.spiceLevel} · ★ {selected.rating}</p>
           {selected.story && <details><summary>{t("recipe.story")}</summary><p>{getDishTranslation(selected.id,"story") || selected.story}</p></details>}

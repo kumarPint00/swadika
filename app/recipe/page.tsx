@@ -1,5 +1,6 @@
 "use client";
 import FoodPhoto from "@/components/FoodPhoto";
+import { getDishPhoto } from "@/lib/domain/dishPhotos";
 import {
   Box,
   Container,
@@ -374,9 +375,12 @@ export default function BlogPage() {
         {/* Recipe Cards */}
         <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <AnimatePresence mode="wait">
-            {filteredDishes.map((dish, idx) => (
+            {filteredDishes.map((dish, idx) => {
+                const photo = getDishPhoto(dish.id);
+                return (
               <MotionCard
                 key={dish.id}
+                data-dish-id={dish.id}
                 initial={{ opacity: 0, y: 30, scale: 0.95 }} 
                 animate={{ opacity: 1, y: 0, scale: 1 }} 
                 exit={{ opacity: 0, y: -20, scale: 0.95 }}
@@ -404,18 +408,20 @@ export default function BlogPage() {
                   },
                 }}
               >
-                <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" } }}>
+                <Box sx={{ display: "flex", flexDirection: { xs: "column", md: photo ? "row" : "column" } }}>
                   {/* Image Section */}
                   <MotionBox
-                    whileHover={{ scale: 1.05 }}
+                    whileHover={photo ? { scale: 1.05 } : undefined}
                     transition={{ duration: 0.4 }}
                     sx={{ 
-                      width: { xs: "100%", md: "35%" },
+                      width: { xs: "100%", md: photo ? "35%" : "100%" },
                       position: "relative",
                       overflow: "hidden",
+                      minHeight: photo ? undefined : 58,
+                      background: photo ? undefined : "#f2eddf",
                     }}
                   >
-                    <Box sx={{ position: "relative", height: { xs: 200, md: 340 } }}><FoodPhoto src={dish.image} alt="" /></Box>
+                    {photo && <Box sx={{ position: "relative", height: { xs: 200, md: 340 }, "& img": { objectFit: "cover" } }}><FoodPhoto src={photo} alt="" /></Box>}
                     
                     {/* Favorite Button Overlay */}
                     <IconButton
@@ -472,8 +478,9 @@ export default function BlogPage() {
                     <Box
                       sx={{
                         position: "absolute",
-                        bottom: 16,
-                        left: 16,
+                        bottom: photo ? 16 : 9,
+                        left: photo ? 16 : "auto",
+                        right: photo ? "auto" : 67,
                         px: 2,
                         py: 1,
                         background: "rgba(0, 0, 0, 0.7)",
@@ -492,7 +499,7 @@ export default function BlogPage() {
                   </MotionBox>
                   
                   {/* Content Section */}
-                  <Box sx={{ width: { xs: "100%", md: "65%" } }}>
+                  <Box sx={{ width: { xs: "100%", md: photo ? "65%" : "100%" } }}>
                     <CardContent sx={{ p: { xs: 3, md: 4 } }}>
                       {/* Header Info */}
                       <Box sx={{ mb: 3 }}>
@@ -820,7 +827,7 @@ export default function BlogPage() {
                         )}
                         
                         {/* Nutrition & Pairings in one row */}
-                        <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", md: "row" } }}>
+                        <Box sx={{ display: "flex", gap: 2, flexDirection: { xs: "column", md: photo ? "row" : "column" } }}>
                           {/* Nutrition Section */}
                           {dish.nutrition && (
                             <Accordion 
@@ -981,7 +988,7 @@ export default function BlogPage() {
                   </Box>
                 </Box>
               </MotionCard>
-            ))}
+            ); })}
           </AnimatePresence>
         </Box>
         

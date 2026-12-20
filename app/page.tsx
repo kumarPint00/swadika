@@ -1,6 +1,7 @@
 "use client";
 
 import FoodPhoto from "@/components/FoodPhoto";
+import { getDishPhoto } from "@/lib/domain/dishPhotos";
 import Link from "next/link";
 import { useLocale } from "@/context/LocaleContext";
 import { menuData } from "@/lib/menuData";
@@ -8,14 +9,15 @@ import styles from "./page.module.css";
 import DeliveryCheck from "@/components/DeliveryCheck";
 
 const picks = [
-  { id: "litti-chokha-meal", name: "Litti Chokha", hindi: "लिट्टी चोखा", image: "/littichhokhameal.png", note: "Roasted, smoky, unmistakably Bihari.", noteHi: "भुना हुआ, धुएँदार, बिल्कुल बिहारी।" },
-  { id: "thali-veg", name: "Vegetarian Thali", hindi: "शाकाहारी थाली", image: "/vegthali.png", note: "A little of everything you want for lunch.", noteHi: "दोपहर के खाने के लिए सब कुछ थोड़ा-थोड़ा।" },
-  { id: "gulab-jamun", name: "Gulab Jamun", hindi: "गुलाब जामुन", image: "/gulabjamun.png", note: "Something sweet to finish.", noteHi: "खाने के बाद कुछ मीठा।" },
+  { id: "litti-chokha-meal", name: "Litti Chokha", hindi: "लिट्टी चोखा", note: "Roasted, smoky, unmistakably Bihari.", noteHi: "भुना हुआ, धुएँदार, बिल्कुल बिहारी।" },
+  { id: "thali-veg", name: "Vegetarian Thali", hindi: "शाकाहारी थाली", note: "A little of everything you want for lunch.", noteHi: "दोपहर के खाने के लिए सब कुछ थोड़ा-थोड़ा।" },
+  { id: "gulab-jamun", name: "Gulab Jamun", hindi: "गुलाब जामुन", note: "Something sweet to finish.", noteHi: "खाने के बाद कुछ मीठा।" },
 ];
 
 export default function HomePage() {
   const { locale, t } = useLocale();
   const hi = locale === "hi";
+  const heroPhoto = getDishPhoto("litti-chokha-meal");
   return (
     <main className={styles.home} id="main-content">
       <section className={styles.hero} aria-labelledby="home-title">
@@ -29,7 +31,7 @@ export default function HomePage() {
           </div>
         </div>
         <figure className={styles.heroImage}>
-          <FoodPhoto src="/littichhokhameal.png" alt={hi ? "लिट्टी और चोखे की थाली" : "A plate of litti with chokha and accompaniments"} sizes="(max-width: 680px) 100vw, 53vw" hero />
+          {heroPhoto && <FoodPhoto src={heroPhoto} alt={hi ? "लिट्टी और चोखे की थाली" : "Illustration of litti with chokha and accompaniments"} sizes="(max-width: 680px) 100vw, 53vw" hero />}
           <figcaption><span>{hi ? "बिहार की पहचान" : "The Bihar classic"}</span><strong>{hi ? "लिट्टी चोखा" : "Litti & chokha"}</strong></figcaption>
         </figure>
       </section>
@@ -40,8 +42,9 @@ export default function HomePage() {
         <div className={styles.cards}>
           {picks.map((pick) => {
             const dish = menuData.find((item) => item.id === pick.id);
+            const photo = getDishPhoto(pick.id);
             return <article className={styles.card} key={pick.id}>
-              <div className={styles.dishPhoto}><FoodPhoto src={pick.image} alt="" sizes="(max-width: 680px) 42vw, 32vw" /></div>
+              {photo && <div className={styles.dishPhoto}><FoodPhoto src={photo} alt="" sizes="(max-width: 680px) 42vw, 32vw" /></div>}
               <div className={styles.dishCopy}><h3>{hi ? pick.hindi : pick.name}</h3>{dish && <span className={styles.price}>₹{dish.price}</span>}<p>{hi ? pick.noteHi : pick.note}</p><Link className={styles.secondary} href={`/menu?q=${encodeURIComponent(dish?.name ?? pick.name)}`}>{hi ? "मेन्यू में देखें" : "View on menu"} <span aria-hidden="true">↗</span></Link></div>
             </article>;
           })}

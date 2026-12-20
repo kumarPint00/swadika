@@ -8,8 +8,8 @@ import ImageOptim from "./ImageOptim";
 
 const slides = [
   { src: "/littichhokhameal.png", caption: "Litti Chokha" },
-  { src: "/menu/regional-delights.jpg", caption: "Thekua" },
-  { src: "/menu/main-course.jpg", caption: "Sattu Paratha" },
+  { src: "/khaja.png", caption: "Khaja" },
+  { src: "/gulabjamun.png", caption: "Gulab Jamun" },
 ];
 
 export default function FeaturedCarousel() {

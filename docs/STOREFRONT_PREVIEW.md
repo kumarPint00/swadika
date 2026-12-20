@@ -15,3 +15,7 @@ Preview branch: `redesign/sw-kitchen`. Do not merge to main without a production
 ## Reproduce
 
 `npm ci`, `npm test`, `npm run typecheck`, `npm run build -- --webpack`. Run the build on loopback with `npm run start -- --hostname 127.0.0.1 --port 4378`. Run `node scripts/storefront-browser-smoke.cjs` with Playwright available via `NODE_PATH` and an installed Chromium (or `CHROME_EXECUTABLE`). The script covers desktop and a mobile viewport, real invalid-PIN and signed-out admin responses, and fixture-driven delivery results. It neither signs in nor places an order.
+
+### Dish imagery
+
+The public menu, dish details, homepage picks and editorial recipe cards use a visually reviewed dish-ID mapping in `lib/domain/dishPhotos.ts`. Generic category photography is not a product photo. Unmatched dishes are shown without a photo, including plain litti (the existing image depicts litti with full accompaniments). The retained images depict the listed dish and are illustrative, not authenticated kitchen photography. For wider coverage, add approved dish-specific images and their optimized variants, update the mapping and extend the photo regression test. Do not reuse a thali image for individual items or use vendor photos without permission. The commerce catalogue and original source assets are unchanged.
