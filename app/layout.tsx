@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   description:
     "Authentic home-cooked Bihari and North Indian meals delivered across supported Ghaziabad and Noida pincodes.",
   applicationName: "Swadika Delights",
+  ...(process.env.VERCEL_ENV === "preview" ? { robots: { index: false, follow: false } } : {}),
   keywords: ["cloud kitchen", "Bihari food", "Ghaziabad food delivery", "home-cooked meals"],
   alternates: { canonical: "/" },
   manifest: "/manifest.json",
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#B83227",
+  themeColor: "#24483A",
 };
 
 const restaurantSchema = {

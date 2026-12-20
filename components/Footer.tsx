@@ -14,12 +14,12 @@ export default function Footer() {
   return (
     <Box sx={{ 
       background: isDark 
-        ? "linear-gradient(135deg, #24130E 0%, #0F1528 100%)"
+        ? "linear-gradient(135deg, #23352C 0%, #0F1528 100%)"
         : "#212121",
       color: isDark ? "text.secondary" : "#bbb", 
       pt: 6, 
       pb: 3,
-      borderTop: isDark ? "1px solid rgba(184, 50, 39, 0.2)" : "none",
+      borderTop: isDark ? "1px solid rgba(36, 72, 58, 0.2)" : "none",
     }}>
       <Container>
         <Grid container spacing={4}>

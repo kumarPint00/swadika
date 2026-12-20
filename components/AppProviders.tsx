@@ -38,7 +38,7 @@ export default function AppProviders({ children }: { children: React.ReactNode }
                       <ColorModeProvider>
                         <PWARegister />
                         {!isAdmin && <Header />}
-                        {!isAdmin && <PromoBanner />}
+                        {!isAdmin && pathname !== "/" && <PromoBanner />}
                         {!isAdmin && <CookieConsent />}
                         <div style={{ paddingBottom: 70 }}>{children}</div>
                         {!isAdmin && <Footer />}

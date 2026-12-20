@@ -152,7 +152,7 @@ export default function MenuPage() {
       {/* Hero Section */}
       <Box
         sx={{
-          background: "linear-gradient(135deg, #B83227 0%, #7F1D18 100%)",
+          background: "linear-gradient(135deg, #24483A 0%, #16372A 100%)",
           color: "#fff",
           py: { xs: 8, md: 10 },
           position: "relative",
@@ -341,7 +341,7 @@ export default function MenuPage() {
                     cursor: "pointer",
                     position: "relative",
                     overflow: "hidden",
-                    bgcolor: isDark ? "#24130E" : "background.paper",
+                    bgcolor: isDark ? "#23352C" : "background.paper",
                   }}
                   onClick={() => setSelectedDish(dish)}
                 >
@@ -366,7 +366,7 @@ export default function MenuPage() {
                           icon={<LocalFireDepartment sx={{ fontSize: 16 }} />}
                           label={t("menu.bestseller")}
                           size="small"
-                          sx={{ bgcolor: "#B83227", color: "#fff", fontWeight: 700 }}
+                          sx={{ bgcolor: "#24483A", color: "#fff", fontWeight: 700 }}
                         />
                       )}
                       {dish.isNew && (
@@ -394,7 +394,7 @@ export default function MenuPage() {
                       size="small"
                     >
                       {favorites.includes(dish.id) ? (
-                        <Favorite sx={{ color: "#B83227" }} />
+                        <Favorite sx={{ color: "#24483A" }} />
                       ) : (
                         <FavoriteBorder />
                       )}
@@ -430,12 +430,12 @@ export default function MenuPage() {
                   <CardContent sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
                     {/* Name & Rating */}
                     <Box sx={{ mb: 1 }}>
-                      <Typography variant="h6" sx={{ mb: 0.5, fontWeight: 700, color: isDark ? "#FFF8EC" : "#2B1A12" }}>
+                      <Typography variant="h6" sx={{ mb: 0.5, fontWeight: 700, color: isDark ? "#F7F3E8" : "#192923" }}>
                         {dish.name}
                       </Typography>
                       <Stack direction="row" spacing={1} alignItems="center">
                         <Rating value={dish.rating} precision={0.1} size="small" readOnly />
-                        <Typography variant="body2" sx={{ color: isDark ? "#FFF8EC" : "#2B1A12", fontWeight: 600 }}>
+                        <Typography variant="body2" sx={{ color: isDark ? "#F7F3E8" : "#192923", fontWeight: 600 }}>
                           {dish.rating}
                         </Typography>
                       </Stack>

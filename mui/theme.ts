@@ -4,24 +4,24 @@ import { createTheme } from "@mui/material/styles";
 const theme = createTheme({
   palette: {
     primary: {
-      main: "#B83227",        // Swadika tomato red - warm, appetizing, rooted
-      light: "#D95A3D",
-      dark: "#7F1D18",
+      main: "#24483A",        // Swadika tomato red - warm, appetizing, rooted
+      light: "#3D6E56",
+      dark: "#16372A",
       contrastText: "#FFFFFF",
     },
     secondary: {
-      main: "#F2A900",        // Turmeric gold - festive and food-first
-      light: "#FFD166",
-      dark: "#B87503",
-      contrastText: "#2B1A12",
+      main: "#BA6935",        // Turmeric gold - festive and food-first
+      light: "#F0BA86",
+      dark: "#8B4326",
+      contrastText: "#192923",
     },
     background: {
-      default: "#FFF8EC",     // Warm plate backdrop
+      default: "#F7F3E8",     // Warm plate backdrop
       paper: "#FFFFFF",
     },
     text: {
-      primary: "#2B1A12",     // Deep masala charcoal
-      secondary: "#6F5A48",
+      primary: "#192923",     // Deep masala charcoal
+      secondary: "#4F5C53",
     },
     divider: "rgba(111, 90, 72, 0.16)",
     success: {
@@ -30,9 +30,9 @@ const theme = createTheme({
       dark: "#1B5E20",
     },
     warning: {
-      main: "#F2A900",
-      light: "#FFD166",
-      dark: "#B87503",
+      main: "#BA6935",
+      light: "#F0BA86",
+      dark: "#8B4326",
     },
     error: {
       main: "#EF4444",        // Red - bold, clear
@@ -53,7 +53,7 @@ const theme = createTheme({
       fontWeight: 800,
       letterSpacing: "0",
       lineHeight: 1.1,
-      background: "linear-gradient(135deg, #B83227 0%, #F2A900 100%)",
+      background: "linear-gradient(135deg, #24483A 0%, #BA6935 100%)",
       WebkitBackgroundClip: "text",
       WebkitTextFillColor: "transparent",
       backgroundClip: "text",
@@ -133,20 +133,20 @@ const theme = createTheme({
   },
   shadows: [
     "none",
-    "0px 2px 8px rgba(184, 50, 39, 0.08)",
-    "0px 4px 12px rgba(184, 50, 39, 0.12)",
-    "0px 8px 24px rgba(184, 50, 39, 0.16)",
-    "0px 12px 32px rgba(184, 50, 39, 0.2)",
-    "0px 16px 40px rgba(184, 50, 39, 0.24)",
-    "0px 20px 48px rgba(184, 50, 39, 0.28)",
-    "0px 24px 56px rgba(184, 50, 39, 0.32)",
-    "0px 2px 8px rgba(242, 169, 0, 0.08)",
-    "0px 4px 12px rgba(242, 169, 0, 0.12)",
-    "0px 8px 24px rgba(242, 169, 0, 0.16)",
-    "0px 12px 32px rgba(242, 169, 0, 0.2)",
-    "0px 16px 40px rgba(242, 169, 0, 0.24)",
-    "0px 20px 48px rgba(242, 169, 0, 0.28)",
-    "0px 24px 56px rgba(242, 169, 0, 0.32)",
+    "0px 2px 8px rgba(36, 72, 58, 0.08)",
+    "0px 4px 12px rgba(36, 72, 58, 0.12)",
+    "0px 8px 24px rgba(36, 72, 58, 0.16)",
+    "0px 12px 32px rgba(36, 72, 58, 0.2)",
+    "0px 16px 40px rgba(36, 72, 58, 0.24)",
+    "0px 20px 48px rgba(36, 72, 58, 0.28)",
+    "0px 24px 56px rgba(36, 72, 58, 0.32)",
+    "0px 2px 8px rgba(186, 105, 53, 0.08)",
+    "0px 4px 12px rgba(186, 105, 53, 0.12)",
+    "0px 8px 24px rgba(186, 105, 53, 0.16)",
+    "0px 12px 32px rgba(186, 105, 53, 0.2)",
+    "0px 16px 40px rgba(186, 105, 53, 0.24)",
+    "0px 20px 48px rgba(186, 105, 53, 0.28)",
+    "0px 24px 56px rgba(186, 105, 53, 0.32)",
     "0px 28px 64px rgba(0, 0, 0, 0.15)",
     "0px 32px 72px rgba(0, 0, 0, 0.18)",
     "0px 36px 80px rgba(0, 0, 0, 0.21)",
@@ -169,8 +169,8 @@ const theme = createTheme({
           boxShadow: "0 8px 24px rgba(43, 26, 18, 0.06)",
           "&:hover": {
             transform: "translateY(-4px)",
-            boxShadow: "0 16px 36px rgba(184, 50, 39, 0.16)",
-            border: "1px solid rgba(184, 50, 39, 0.22)",
+            boxShadow: "0 16px 36px rgba(36, 72, 58, 0.16)",
+            border: "1px solid rgba(36, 72, 58, 0.22)",
           },
         },
       },
@@ -186,11 +186,11 @@ const theme = createTheme({
           textTransform: "none",
         },
         contained: {
-          background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
-          boxShadow: "0 8px 20px rgba(184, 50, 39, 0.28)",
+          background: "linear-gradient(135deg, #24483A 0%, #3D6E56 100%)",
+          boxShadow: "0 8px 20px rgba(36, 72, 58, 0.28)",
           "&:hover": {
-            background: "linear-gradient(135deg, #7F1D18 0%, #B83227 100%)",
-            boxShadow: "0 12px 28px rgba(184, 50, 39, 0.34)",
+            background: "linear-gradient(135deg, #16372A 0%, #24483A 100%)",
+            boxShadow: "0 12px 28px rgba(36, 72, 58, 0.34)",
             transform: "translateY(-2px)",
           },
           "&:active": {
@@ -199,12 +199,12 @@ const theme = createTheme({
         },
         outlined: {
           borderWidth: 2,
-          borderColor: "rgba(184, 50, 39, 0.5)",
-          color: "#B83227",
+          borderColor: "rgba(36, 72, 58, 0.5)",
+          color: "#24483A",
           "&:hover": {
             borderWidth: 2,
-            borderColor: "#B83227",
-            background: "rgba(184, 50, 39, 0.06)",
+            borderColor: "#24483A",
+            background: "rgba(36, 72, 58, 0.06)",
             transform: "translateY(-2px)",
           },
         },
@@ -222,7 +222,7 @@ const theme = createTheme({
             },
             "&.Mui-focused": {
               background: "#FFFFFF",
-              boxShadow: "0 0 0 4px rgba(184, 50, 39, 0.12)",
+              boxShadow: "0 0 0 4px rgba(36, 72, 58, 0.12)",
             },
           },
         },
@@ -237,8 +237,8 @@ const theme = createTheme({
           backdropFilter: "blur(10px)",
         },
         filled: {
-          background: "linear-gradient(135deg, rgba(184, 50, 39, 0.12) 0%, rgba(242, 169, 0, 0.16) 100%)",
-          border: "1px solid rgba(184, 50, 39, 0.18)",
+          background: "linear-gradient(135deg, rgba(36, 72, 58, 0.12) 0%, rgba(186, 105, 53, 0.16) 100%)",
+          border: "1px solid rgba(36, 72, 58, 0.18)",
         },
       },
     },

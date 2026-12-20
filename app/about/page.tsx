@@ -42,7 +42,7 @@ const values = [
     icon: <LocalShipping sx={{ fontSize: 48 }} />, 
     title: "30-Min Delivery", 
     desc: "Lightning fast, guaranteed on time",
-    color: "#B83227",
+    color: "#24483A",
   },
   { 
     icon: <Verified sx={{ fontSize: 48 }} />, 
@@ -54,7 +54,7 @@ const values = [
     icon: <Restaurant sx={{ fontSize: 48 }} />, 
     title: "Cooked Fresh", 
     desc: "Made when you order, not before",
-    color: "#F2A900",
+    color: "#BA6935",
   },
   { 
     icon: <Favorite sx={{ fontSize: 48 }} />, 
@@ -65,10 +65,10 @@ const values = [
 ];
 
 const stats = [
-  { label: "Orders Delivered", value: "10,000+", icon: <TrendingUp />, color: "#B83227" },
+  { label: "Orders Delivered", value: "10,000+", icon: <TrendingUp />, color: "#24483A" },
   { label: "Happy Customers", value: "3,500+", icon: <Favorite />, color: "#2E7D32" },
   { label: "Avg Rating", value: "4.8★", icon: <Star />, color: "#FFD700" },
-  { label: "Daily Orders", value: "150+", icon: <LocalFireDepartment />, color: "#F2A900" },
+  { label: "Daily Orders", value: "150+", icon: <LocalFireDepartment />, color: "#BA6935" },
 ];
 
 const team = [
@@ -77,14 +77,14 @@ const team = [
     role: "Head Chef", 
     image: "/images/kitchen-team.jpg",
     specialty: "Traditional UP Cuisine",
-    color: "#B83227",
+    color: "#24483A",
   },
   { 
     name: "Priyanka Kumari", 
     role: "Kitchen Manager", 
     image: "/images/testimonials.jpg",
     specialty: "Quality & Operations",
-    color: "#F2A900",
+    color: "#BA6935",
   },
   { 
     name: "Mukesh Kumar", 
@@ -111,7 +111,7 @@ const milestones = [
           display: "flex",
           alignItems: "center",
           overflow: "hidden",
-          background: "linear-gradient(135deg, #B83227 0%, #7F1D18 50%, #F2A900 100%)",
+          background: "linear-gradient(135deg, #24483A 0%, #16372A 50%, #BA6935 100%)",
         }}
       >
         {/* Animated Background Blobs */}
@@ -155,7 +155,7 @@ const milestones = [
             width: "500px",
             height: "500px",
             borderRadius: "50%",
-            background: "rgba(242, 169, 0, 0.15)",
+            background: "rgba(186, 105, 53, 0.15)",
             filter: "blur(80px)",
           }}
         />
@@ -299,7 +299,7 @@ const milestones = [
                 size="small"
                 sx={{ 
                   mb: 2,
-                  background: "linear-gradient(135deg, #B83227 0%, #F2A900 100%)",
+                  background: "linear-gradient(135deg, #24483A 0%, #BA6935 100%)",
                   color: "#fff",
                   fontWeight: 700,
                 }}
@@ -309,7 +309,7 @@ const milestones = [
                 sx={{ 
                   mb: 3, 
                   fontWeight: 800,
-                  background: "linear-gradient(135deg, #B83227 0%, #7F1D18 100%)",
+                  background: "linear-gradient(135deg, #24483A 0%, #16372A 100%)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                 }}
@@ -338,8 +338,8 @@ const milestones = [
                     variant="contained" 
                     size="large"
                     sx={{
-                      background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
-                      boxShadow: "0 8px 24px rgba(184, 50, 39, 0.3)",
+                      background: "linear-gradient(135deg, #24483A 0%, #3D6E56 100%)",
+                      boxShadow: "0 8px 24px rgba(36, 72, 58, 0.3)",
                     }}
                     endIcon={<Kitchen />}
                   >
@@ -373,9 +373,9 @@ const milestones = [
                   position: "relative",
                   borderRadius: 6,
                   overflow: "hidden",
-                  boxShadow: "0 30px 60px rgba(184, 50, 39, 0.25)",
+                  boxShadow: "0 30px 60px rgba(36, 72, 58, 0.25)",
                   border: "3px solid",
-                  borderColor: "rgba(184, 50, 39, 0.2)",
+                  borderColor: "rgba(36, 72, 58, 0.2)",
                 }}
               >
                 <Box
@@ -438,7 +438,7 @@ const milestones = [
               size="small"
               sx={{ 
                 mb: 2,
-                background: "linear-gradient(135deg, #B83227 0%, #F2A900 100%)",
+                background: "linear-gradient(135deg, #24483A 0%, #BA6935 100%)",
                 color: "#fff",
                 fontWeight: 700,
               }}
@@ -448,7 +448,7 @@ const milestones = [
               sx={{ 
                 fontWeight: 800,
                 mb: 2,
-                background: "linear-gradient(135deg, #B83227 0%, #F2A900 100%)",
+                background: "linear-gradient(135deg, #24483A 0%, #BA6935 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
@@ -539,7 +539,7 @@ const milestones = [
             size="small"
             sx={{ 
               mb: 2,
-              background: "linear-gradient(135deg, #7F1D18 0%, #B83227 100%)",
+              background: "linear-gradient(135deg, #16372A 0%, #24483A 100%)",
               color: "#fff",
               fontWeight: 700,
             }}
@@ -549,7 +549,7 @@ const milestones = [
             sx={{ 
               fontWeight: 800,
               mb: 2,
-              background: "linear-gradient(135deg, #7F1D18 0%, #B83227 100%)",
+              background: "linear-gradient(135deg, #16372A 0%, #24483A 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
@@ -647,7 +647,7 @@ const milestones = [
         sx={{
           position: "relative",
           py: 12,
-          background: "linear-gradient(135deg, #7F1D18 0%, #B83227 50%, #F2A900 100%)",
+          background: "linear-gradient(135deg, #16372A 0%, #24483A 50%, #BA6935 100%)",
           overflow: "hidden",
         }}
       >

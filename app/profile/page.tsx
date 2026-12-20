@@ -118,7 +118,7 @@ export default function ProfilePage() {
       <Box
         sx={{
           position: "relative",
-          background: "linear-gradient(135deg, #B83227 0%, #2E7D32 50%, #F2A900 100%)",
+          background: "linear-gradient(135deg, #24483A 0%, #2E7D32 50%, #BA6935 100%)",
           py: 8,
           overflow: "hidden",
         }}
@@ -285,7 +285,7 @@ export default function ProfilePage() {
                 bgcolor: "primary.main", 
                 color: "#fff", 
                 p: 2,
-                background: "linear-gradient(135deg, #B83227 0%, #D95A3D 100%)",
+                background: "linear-gradient(135deg, #24483A 0%, #3D6E56 100%)",
               }}>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
                   👤 Personal Information
@@ -378,7 +378,7 @@ export default function ProfilePage() {
                 bgcolor: "secondary.main", 
                 color: "#fff", 
                 p: 2,
-                background: "linear-gradient(135deg, #F2A900 0%, #FFD166 100%)",
+                background: "linear-gradient(135deg, #BA6935 0%, #F0BA86 100%)",
               }}>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
                   📍 Saved Addresses
@@ -392,7 +392,7 @@ export default function ProfilePage() {
                       variant="contained"
                       onClick={() => setAddressDialog(true)}
                       sx={{
-                        background: "linear-gradient(135deg, #F2A900 0%, #FFD166 100%)",
+                        background: "linear-gradient(135deg, #BA6935 0%, #F0BA86 100%)",
                         fontWeight: 700,
                       }}
                     >
@@ -434,7 +434,7 @@ export default function ProfilePage() {
                             borderColor: address.isDefault ? "primary.main" : "divider",
                             borderRadius: 3,
                             position: "relative",
-                            bgcolor: address.isDefault ? "rgba(184, 50, 39, 0.05)" : "transparent",
+                            bgcolor: address.isDefault ? "rgba(36, 72, 58, 0.05)" : "transparent",
                           }}
                         >
                       <Box sx={{ display: "flex", alignItems: "start", gap: 2 }}>
@@ -503,7 +503,7 @@ export default function ProfilePage() {
                 mb: 3,
                 border: "2px solid transparent",
                 borderRadius: 4,
-                background: "linear-gradient(135deg, #B83227 0%, #7F1D18 100%)",
+                background: "linear-gradient(135deg, #24483A 0%, #16372A 100%)",
                 color: "#fff",
                 overflow: "hidden",
                 position: "relative",

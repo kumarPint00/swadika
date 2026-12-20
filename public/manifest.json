@@ -4,8 +4,8 @@
   "description": "Order authentic home-style Bihar and UP cuisine with 30-min delivery guarantee",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFF8EC",
-  "theme_color": "#B83227",
+  "background_color": "#F7F3E8",
+  "theme_color": "#24483A",
   "orientation": "portrait-primary",
   "icons": [
     {

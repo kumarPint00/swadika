@@ -73,7 +73,7 @@ export default function PromoBanner({
         exit={{ y: -100, opacity: 0 }}
         transition={{ duration: 0.5 }}
         sx={{
-          background: "linear-gradient(135deg, #B83227 0%, #F2A900 100%)",
+          background: "linear-gradient(135deg, #24483A 0%, #BA6935 100%)",
           color: "#fff",
           py: 1.5,
           position: "sticky",
