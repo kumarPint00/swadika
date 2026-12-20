@@ -95,11 +95,11 @@ function MenuContent() {
       </section>
       <div className={styles.results}><p aria-live="polite">{dishes.length} {hi ? "व्यंजन" : (dishes.length === 1 ? "dish" : "dishes")}</p>{count > 0 && <Link href="/cart"><ShoppingBagOutlined fontSize="small" /> {hi ? "कार्ट देखें" : "View cart"} ({count})</Link>}</div>
       {dishes.length === 0 ? <section className={styles.empty}><p role="status">{hi ? "कोई व्यंजन नहीं मिला।" : "No dishes match these filters."}</p><button className="sw-outline" type="button" onClick={reset}>{hi ? "फ़िल्टर हटाएँ" : "Reset filters"}</button></section> :
-        <div className={styles.grid}>{dishes.slice(0,limit).map((dish) => {
+        <div className={styles.grid}>{dishes.slice(0,limit).map((dish,index) => {
           const saved = favorites.includes(dish.id);
           const name = dish.name;
           return <article className={styles.card} key={dish.id}>
-            <div className={styles.photo}><FoodPhoto src={dish.image} alt="" sizes="(max-width: 575px) 35vw, (max-width: 990px) 50vw, 32vw" />
+            <div className={styles.photo}><FoodPhoto src={dish.image} alt="" eager={index < 3} sizes="(max-width: 575px) 35vw, (max-width: 990px) 50vw, 32vw" />
               <button type="button" className={styles.save} aria-pressed={saved} disabled={!savedReady} aria-label={`${saved ? (hi ? "हटाएँ" : "Unsave") : (hi ? "सहेजें" : "Save")} ${name}`} onClick={() => setFavorites((current) => toggleSaved(current,dish.id))}>{saved ? <Favorite fontSize="small" /> : <FavoriteBorder fontSize="small" />}</button>
             </div>
             <div className={styles.cardBody}>

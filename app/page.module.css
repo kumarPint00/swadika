@@ -68,3 +68,8 @@
  .dishPhoto { aspect-ratio:auto; min-height:108px; }
  .dishCopy { align-content:center; }
 }
+.teamCard { display:flex;align-items:center;gap:1rem;padding:1rem;background:var(--sw-surface);border:1px solid var(--sw-line);border-radius:15px;min-width:0; }
+.teamInitials { min-width:48px;height:48px;display:grid;place-items:center;border-radius:100%;background:var(--sw-lime);color:#223f28;font-weight:850; }
+.teamCard h3 {font:500 clamp(1.2rem,2.2vw,1.75rem)/1.1 var(--sw-display);margin:0 0 .2rem;}
+.teamCard strong,.teamCard p {font-size:.82rem;margin:0;color:var(--sw-muted);}
+.aboutEnd {margin-bottom:3rem;}
