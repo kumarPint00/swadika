@@ -64,8 +64,8 @@ export default function LiveChatWidget() {
         color="secondary"
         sx={{
           position: "fixed",
-          bottom: 24,
-          right: 24,
+          bottom: { xs: 76, md: 24 },
+          right: { xs: 14, md: 24 },
           zIndex: 1000,
         }}
         onClick={() => setOpen(true)}
@@ -82,10 +82,11 @@ export default function LiveChatWidget() {
         sx={{
           "& .MuiDialog-paper": {
             position: "fixed",
-            bottom: 24,
-            right: 24,
+            bottom: { xs: 76, md: 24 },
+            right: { xs: 14, md: 24 },
             m: 0,
-            maxHeight: 600,
+            width: { xs: "calc(100vw - 28px)", sm: "100%" },
+            maxHeight: "min(560px, calc(100dvh - 125px))",
           },
         }}
       >
@@ -106,7 +107,7 @@ export default function LiveChatWidget() {
 
         <DialogContent sx={{ p: 0 }}>
           {/* Messages */}
-          <Box sx={{ height: 400, overflowY: "auto", p: 2 }}>
+          <Box sx={{ height: "min(400px, calc(100dvh - 245px))", overflowY: "auto", p: 2 }}>
             <List>
               {messages.map((msg, idx) => (
                 <ListItem

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import FoodPhoto from "@/components/FoodPhoto";
 import Link from "next/link";
 import { useLocale } from "@/context/LocaleContext";
 import { menuData } from "@/lib/menuData";
@@ -29,7 +29,7 @@ export default function HomePage() {
           </div>
         </div>
         <figure className={styles.heroImage}>
-          <Image src="/littichhokhameal.png" alt={hi ? "लिट्टी और चोखे की थाली" : "A plate of litti with chokha and accompaniments"} fill sizes="(max-width: 760px) 100vw, 55vw" preload />
+          <FoodPhoto src="/littichhokhameal.png" alt={hi ? "लिट्टी और चोखे की थाली" : "A plate of litti with chokha and accompaniments"} sizes="(max-width: 680px) 100vw, 53vw" hero />
           <figcaption><span>{hi ? "बिहार की पहचान" : "The Bihar classic"}</span><strong>{hi ? "लिट्टी चोखा" : "Litti & chokha"}</strong></figcaption>
         </figure>
       </section>
@@ -41,8 +41,8 @@ export default function HomePage() {
           {picks.map((pick) => {
             const dish = menuData.find((item) => item.id === pick.id);
             return <article className={styles.card} key={pick.id}>
-              <div className={styles.dishPhoto}><Image src={pick.image} alt="" fill sizes="(max-width: 650px) 100vw, 32vw" /></div>
-              <div className={styles.dishCopy}><h3>{hi ? pick.hindi : pick.name}</h3>{dish && <span className={styles.price}>₹{dish.price}</span>}<p>{hi ? pick.noteHi : pick.note}</p></div>
+              <div className={styles.dishPhoto}><FoodPhoto src={pick.image} alt="" sizes="(max-width: 680px) 42vw, 32vw" /></div>
+              <div className={styles.dishCopy}><h3>{hi ? pick.hindi : pick.name}</h3>{dish && <span className={styles.price}>₹{dish.price}</span>}<p>{hi ? pick.noteHi : pick.note}</p><Link className={styles.secondary} href={`/menu?q=${encodeURIComponent(dish?.name ?? pick.name)}`}>{hi ? "मेन्यू में देखें" : "View on menu"} <span aria-hidden="true">↗</span></Link></div>
             </article>;
           })}
         </div>
@@ -50,6 +50,13 @@ export default function HomePage() {
       <section className={styles.story} aria-labelledby="story-title">
         <div><p className={styles.kicker}>{hi ? "हमारी रसोई" : "Behind the menu"}</p><h2 id="story-title">{hi ? "हर व्यंजन की एक कहानी।" : "Every dish has a story."}</h2></div>
         <div><p>{hi ? "बिहार की रोज़मर्रा की रसोई से त्योहारों की मिठाइयों तक। जानिए इन स्वादों की कहानी।" : "From everyday Bihari meals to sweets made for festivals, explore the recipes and traditions behind the food."}</p><Link className={styles.secondary} href="/blog">{t("header.recipes")} ↗</Link><Link className={styles.storyLink} href="/about">{t("header.about")} ↗</Link></div>
+      </section>
+      <section className={styles.faq} id="faq" aria-labelledby="faq-title">
+        <p className={styles.kicker}>{hi ? "ऑर्डर की जानकारी" : "Before your first order"}</p>
+        <h2 id="faq-title">{hi ? "सामान्य सवाल" : "Good to know"}</h2>
+        <details><summary>{hi ? "मेरे यहाँ डिलीवरी होगी?" : "Do you deliver to my address?"}</summary><p>{hi ? "ऊपर अपना पिनकोड जाँचें। डिलीवरी स्लॉट और अंतिम शुल्क चेकआउट पर दिखेंगे।" : "Check your PIN code above. Delivery slots and the final fee are shown at checkout."}</p></details>
+        <details><summary>{hi ? "मैं अपना ऑर्डर कहाँ देखूँ?" : "Where can I track an order?"}</summary><p><Link className={styles.secondary} href="/orders">{hi ? "मेरे ऑर्डर" : "Open My Orders"}</Link></p></details>
+        <details><summary>{hi ? "बड़े ऑर्डर के लिए?" : "Ordering for a group?"}</summary><p><Link className={styles.secondary} href="/catering">{hi ? "कैटरिंग देखें" : "See catering options"}</Link></p></details>
       </section>
     </main>
   );

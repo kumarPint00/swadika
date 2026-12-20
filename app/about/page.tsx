@@ -75,21 +75,18 @@ const team = [
   { 
     name: "Poonam Devi", 
     role: "Head Chef", 
-    image: "/images/kitchen-team.jpg",
     specialty: "Traditional UP Cuisine",
     color: "#24483A",
   },
   { 
     name: "Priyanka Kumari", 
     role: "Kitchen Manager", 
-    image: "/images/testimonials.jpg",
     specialty: "Quality & Operations",
     color: "#BA6935",
   },
   { 
     name: "Mukesh Kumar", 
     role: "Quality Assurance", 
-    image: "/images/kitchen-team.jpg",
     specialty: "Food Safety Expert",
     color: "#2E7D32",
   },
@@ -111,7 +108,7 @@ const milestones = [
           display: "flex",
           alignItems: "center",
           overflow: "hidden",
-          background: "linear-gradient(135deg, #24483A 0%, #16372A 50%, #BA6935 100%)",
+          background: "var(--sw-forest)",
         }}
       >
         {/* Animated Background Blobs */}
@@ -607,7 +604,7 @@ const milestones = [
                   sx={{ position: "relative", zIndex: 1 }}
                 >
                   <Avatar
-                    src={member.image}
+                    aria-label={member.name}
                     sx={{ 
                       width: 140, 
                       height: 140, 
@@ -617,7 +614,7 @@ const milestones = [
                       borderColor: member.color,
                       boxShadow: `0 12px 32px ${member.color}40`,
                     }}
-                  />
+                  >{member.name.split(" ").map((word) => word[0]).slice(0,2).join("")}</Avatar>
                 </MotionBox>
                 
                 <Typography variant="h5" sx={{ mb: 1, fontWeight: 700, position: "relative", zIndex: 1 }}>

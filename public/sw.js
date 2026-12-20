@@ -1,80 +1,25 @@
-// Service Worker for PWA - Offline Support & Caching
-
-const CACHE_NAME = 'swadika-v1';
-const RUNTIME_CACHE = 'swadika-runtime';
-
-// Assets to cache on install
-const PRECACHE_URLS = [
-  '/',
-  '/menu',
-  '/cart',
-  '/orders',
-  '/offline',
-  '/manifest.json',
-  '/swadikalogo.png'
-];
-
-// Install event - cache critical assets
+// Store only the offline shell. Always leave app pages, scripts and APIs on the network.
+const OFFLINE_CACHE = 'swadika-offline-v3';
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(caches.open(OFFLINE_CACHE).then(async (cache) => {
+    const response = await fetch('/offline', {cache:'reload'});
+    if (!response.ok || new URL(response.url).origin !== self.location.origin) throw new Error('Offline page unavailable');
+    await cache.put('/offline', response);
+    await self.skipWaiting();
+  }));
 });
-
-// Activate event - clean old caches
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then(cacheNames => {
-        return Promise.all(
-          cacheNames
-            .filter(name => name !== CACHE_NAME && name !== RUNTIME_CACHE)
-            .map(name => caches.delete(name))
-        );
-      })
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil(caches.keys().then(async (names) => {
+    await Promise.all(names.filter((name) => name.startsWith('swadika-') && name !== OFFLINE_CACHE).map((name) => caches.delete(name)));
+    await self.clients.claim();
+  }));
 });
-
-// Fetch event - serve from cache, fallback to network
 self.addEventListener('fetch', (event) => {
-  // Skip non-GET requests
-  if (event.request.method !== 'GET') return;
-
-  // Skip API calls for real-time data
-  if (event.request.url.includes('/api/orders') || 
-      event.request.url.includes('/api/cart')) {
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request)
-      .then(cachedResponse => {
-        if (cachedResponse) {
-          return cachedResponse;
-        }
-
-        return caches.open(RUNTIME_CACHE)
-          .then(cache => {
-            return fetch(event.request)
-              .then(response => {
-                // Cache successful responses
-                if (response.status === 200) {
-                  cache.put(event.request, response.clone());
-                }
-                return response;
-              })
-              .catch(() => {
-                // Return offline page if network fails
-                if (event.request.mode === 'navigate') {
-                  return caches.match('/offline');
-                }
-              });
-          });
-      })
-  );
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || event.request.method !== 'GET' ||
+      event.request.mode !== 'navigate' || url.pathname.startsWith('/api/')) return;
+  event.respondWith(fetch(event.request).catch(async () => (await caches.open(OFFLINE_CACHE)).match('/offline')
+    .then((offline) => offline || new Response('Swadika Delights is offline.', {status:503}))));
 });
 
 // Push notification event

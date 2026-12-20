@@ -1,50 +1,26 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Box, Typography, Button } from "@mui/material";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export default function CookieConsent() {
-  const [show, setShow] = useState(false);
+  const [choice, setChoice] = useState<"loading" | "ask" | "yes" | "no">("loading");
   useEffect(() => {
-    if (!localStorage.ccAccepted) setShow(true);
+    const frame = requestAnimationFrame(() => {
+      try {
+        const saved = localStorage.getItem("swadika-performance-choice");
+        setChoice(saved === "yes" || saved === "no" ? saved : "ask");
+      } catch { setChoice("no"); }
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
-
-  if (!show) return null;
-
-  return (
-    <Box
-      sx={{
-        position: "fixed",
-        bottom: 0,
-        width: "100%",
-        bgcolor: "background.paper",
-        p: 2,
-        boxShadow: 6,
-        zIndex: 2000,
-        display: "flex",
-        flexDirection: { xs: "column", sm: "row" },
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 2,
-      }}
-    >
-      <Typography variant="body2">
-        We use cookies for analytics & personalisation. By using this site you
-        accept our&nbsp;
-        <a href="/legal/privacy-policy" style={{ textDecoration: "underline" }}>
-          Privacy Policy
-        </a>
-        .
-      </Typography>
-      <Button
-        size="small"
-        variant="contained"
-        onClick={() => {
-          localStorage.ccAccepted = "true";
-          setShow(false);
-        }}
-      >
-        Accept
-      </Button>
-    </Box>
-  );
+  function choose(value: "yes" | "no") {
+    try { localStorage.setItem("swadika-performance-choice", value); } catch { /* Choice still applies to this visit. */ }
+    setChoice(value);
+  }
+  if (choice === "yes") return <SpeedInsights />;
+  if (choice !== "ask") return null;
+  return <aside className="sw-consent" aria-label="Optional performance analytics">
+    <p>Help us measure page speed? Your choice won’t affect ordering.</p>
+    <div><button type="button" onClick={() => choose("no")}>Not now</button><button type="button" onClick={() => choose("yes")}>Allow</button></div>
+  </aside>;
 }

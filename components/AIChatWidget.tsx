@@ -141,8 +141,8 @@ export default function AIChatWidget() {
         color="primary"
         sx={{
           position: "fixed",
-          bottom: 24,
-          right: 24,
+          bottom: { xs: 76, md: 24 },
+          right: { xs: 70, md: 88 },
           zIndex: 1400,
         }}
         onClick={() => setOpen(!open)}
@@ -163,11 +163,11 @@ export default function AIChatWidget() {
             transition={{ duration: 0.3 }}
             sx={{
               position: "fixed",
-              bottom: 100,
-              right: 24,
+              bottom: { xs: 137, md: 92 },
+              right: { xs: 14, md: 24 },
               width: { xs: "calc(100vw - 48px)", sm: 400 },
               maxWidth: 400,
-              height: 600,
+              height: "min(540px, calc(100dvh - 165px))",
               zIndex: 1400,
             }}
           >

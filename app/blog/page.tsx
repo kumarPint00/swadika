@@ -1,11 +1,11 @@
 "use client";
+import FoodPhoto from "@/components/FoodPhoto";
 import {
   Box,
   Container,
   Typography,
   Card,
   CardContent,
-  CardMedia,
   Chip,
   Button,
   TextField,
@@ -98,7 +98,7 @@ export default function BlogPage() {
           display: "flex",
           alignItems: "center",
           overflow: "hidden",
-          background: "linear-gradient(135deg, #24483A 0%, #2E7D32 50%, #BA6935 100%)",
+          background: "var(--sw-forest)",
         }}
       >
         {/* Animated Background Blobs */}
@@ -455,16 +455,7 @@ export default function BlogPage() {
                       overflow: "hidden",
                     }}
                   >
-                    <CardMedia
-                      component="img"
-                      height="280"
-                      image={dish.image}
-                      alt={dish.name}
-                      sx={{ 
-                        objectFit: "cover",
-                        transition: "transform 0.6s ease",
-                      }}
-                    />
+                    <Box sx={{ position: "relative", height: { xs: 190, sm: 240 } }}><FoodPhoto src={dish.image} alt="" /></Box>
                     
                     {/* Favorite Button Overlay */}
                     <IconButton

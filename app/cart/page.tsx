@@ -237,9 +237,9 @@ export default function CartPage() {
 
   return (
     <>
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
+      {isAuthenticated && <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />}
       <Container maxWidth="lg" sx={{ py: { xs: 5, md: 8 } }}>
-        <Typography variant="h2" fontWeight={800} mb={4}>
+        <Typography component="h1" variant="h2" fontWeight={700} mb={{ xs: 2, md: 4 }} sx={{ fontSize: { xs: "2.25rem", md: "3.25rem" } }}>
           Secure checkout
         </Typography>
         {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
@@ -255,8 +255,8 @@ export default function CartPage() {
                 <Typography variant="h5" fontWeight={700} mb={2}>Your food</Typography>
                 <Stack divider={<Divider />}>
                   {cart.map((item) => (
-                    <Stack key={item.lineId ?? item.id} direction="row" alignItems="center" spacing={2} py={2}>
-                      <Box flex={1}>
+                    <Stack key={item.lineId ?? item.id} direction="row" alignItems="center" spacing={{ xs: 0.25, sm: 1.5 }} py={1.5}>
+                      <Box flex={1} minWidth={0} sx={{ overflowWrap: "anywhere" }}>
                         <Typography fontWeight={700}>{item.name}</Typography>
                         <Typography color="text.secondary">{rupees(item.price * 100)} each</Typography>
                       </Box>

@@ -1,14 +1,12 @@
 "use client";
 
 import { ThemeProvider, CssBaseline } from "@mui/material";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
 import CookieConsent from "@/components/CookieConsent";
 import LiveChatWidget from "@/components/LiveChatWidget";
 import AIChatWidget from "@/components/AIChatWidget";
-import PromoBanner from "@/components/PromoBanner";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import PWARegister from "@/components/PWARegister";
 import { CartProvider } from "@/context/CartContext";
@@ -38,15 +36,13 @@ export default function AppProviders({ children }: { children: React.ReactNode }
                       <ColorModeProvider>
                         <PWARegister />
                         {!isAdmin && <Header />}
-                        {!isAdmin && pathname !== "/" && <PromoBanner />}
-                        {!isAdmin && <CookieConsent />}
-                        <div style={{ paddingBottom: 70 }}>{children}</div>
+                        <div className={isAdmin ? undefined : "sw-page"} id="site-content">{children}</div>
                         {!isAdmin && <Footer />}
                         {!isAdmin && <BottomNav />}
                         {!isAdmin && <LiveChatWidget />}
                         {!isAdmin && <AIChatWidget />}
-                        {!isAdmin && <PWAInstallPrompt />}
-                        <SpeedInsights />
+                        {!isAdmin && process.env.NEXT_PUBLIC_VERCEL_ENV !== "preview" && <PWAInstallPrompt />}
+                        {!isAdmin && <CookieConsent />}
                       </ColorModeProvider>
                     </FavoritesProvider>
                   </ReviewProvider>

@@ -20,11 +20,11 @@ export default function OfflinePage() {
         <WifiOff sx={{ fontSize: 120, color: "text.secondary", mb: 3 }} />
         
         <Typography variant="h3" fontWeight={700} gutterBottom>
-          You're Offline
+          You&apos;re offline
         </Typography>
         
         <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 400 }}>
-          Oops! Looks like you've lost your internet connection. Don't worry, you can still browse your cart and previous orders.
+          Reconnect to browse the menu, check delivery or view your orders. No new order can be placed offline.
         </Typography>
 
         <Box sx={{ display: "flex", gap: 2 }}>
@@ -58,7 +58,7 @@ export default function OfflinePage() {
             💡 Tip: Install Our App
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Add Swadika to your home screen for faster access and offline support!
+            Add Swadika to your home screen for quick access when you’re online.
           </Typography>
         </Box>
       </Box>

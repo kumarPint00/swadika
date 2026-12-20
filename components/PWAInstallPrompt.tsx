@@ -79,7 +79,7 @@ export default function PWAInstallPrompt() {
           transition={{ duration: 0.4 }}
           sx={{
             position: "fixed",
-            bottom: { xs: 16, sm: 24 },
+            bottom: { xs: 76, md: 24 },
             left: { xs: 16, sm: 24 },
             right: { xs: 16, sm: "auto" },
             zIndex: 1500,

@@ -1,11 +1,11 @@
 "use client";
+import FoodPhoto from "@/components/FoodPhoto";
 import {
   Box,
   Container,
   Typography,
   Card,
   CardContent,
-  CardMedia,
   Chip,
   Button,
   TextField,
@@ -415,17 +415,7 @@ export default function BlogPage() {
                       overflow: "hidden",
                     }}
                   >
-                    <CardMedia
-                      component="img"
-                      height="100%"
-                      image={dish.image}
-                      alt={dish.name}
-                      sx={{ 
-                        minHeight: 350, 
-                        objectFit: "cover",
-                        transition: "transform 0.6s ease",
-                      }}
-                    />
+                    <Box sx={{ position: "relative", height: { xs: 200, md: 340 } }}><FoodPhoto src={dish.image} alt="" /></Box>
                     
                     {/* Favorite Button Overlay */}
                     <IconButton

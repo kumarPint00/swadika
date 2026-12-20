@@ -130,7 +130,7 @@ const benefits = [
           display: "flex",
           alignItems: "center",
           overflow: "hidden",
-          background: "linear-gradient(135deg, #24483A 0%, #2E7D32 50%, #BA6935 100%)",
+          background: "var(--sw-forest)",
         }}
       >
         {/* Animated Background Blobs */}
@@ -260,7 +260,7 @@ const benefits = [
             sx={{ 
               fontWeight: 800,
               mb: 2,
-              background: "linear-gradient(135deg, #24483A 0%, #2E7D32 50%, #BA6935 100%)",
+              background: "var(--sw-forest)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
@@ -547,7 +547,7 @@ const benefits = [
         sx={{
           position: "relative",
           py: 12,
-          background: "linear-gradient(135deg, #24483A 0%, #2E7D32 50%, #BA6935 100%)",
+          background: "var(--sw-forest)",
           overflow: "hidden",
         }}
       >
