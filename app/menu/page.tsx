@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Box,
   Container,
@@ -44,6 +44,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/context/CartContext";
 import { useLocale } from "@/context/LocaleContext";
+import { toggleSaved } from "@/lib/domain/storefront";
 import { menuData, getAllCategories, type Dish } from "@/lib/menuData";
 
 const MotionCard = motion(Card);
@@ -69,12 +70,29 @@ const CATEGORY_ORDER = [
 export default function MenuPage() {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
-  const { t, getDishTranslation } = useLocale();
+  const { t, getDishTranslation, locale } = useLocale();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [vegOnly, setVegOnly] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState("popular");
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [savedReady, setSavedReady] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const hi = locale === "hi";
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try {
+        const ids: unknown = JSON.parse(localStorage.getItem("swadika-saved-dishes-v1") ?? "[]");
+        if (Array.isArray(ids)) setFavorites(ids.filter((id) => typeof id === "string" && menuData.some((dish) => dish.id === id)));
+      } catch { /* Unavailable storage does not prevent ordering. */ }
+      setSavedReady(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  useEffect(() => {
+    if (!savedReady) return;
+    try { localStorage.setItem("swadika-saved-dishes-v1", JSON.stringify(favorites)); } catch { /* Optional local preference. */ }
+  }, [favorites, savedReady]);
   const [selectedDish, setSelectedDish] = useState<Dish | null>(null);
   const { add } = useCart();
   
@@ -95,7 +113,9 @@ export default function MenuPage() {
   }, []);
 
   const filteredDishes = useMemo(() => {
-    let dishes = menuData;
+    let dishes = [...menuData];
+    const term = search.trim().toLocaleLowerCase();
+    if (savedOnly) dishes = dishes.filter((dish) => favorites.includes(dish.id));
 
     // Category filter
     if (category !== "All") {
@@ -103,10 +123,10 @@ export default function MenuPage() {
     }
 
     // Search filter
-    if (search) {
+    if (term) {
       dishes = dishes.filter((d) =>
-        d.name.toLowerCase().includes(search.toLowerCase()) ||
-        d.description.toLowerCase().includes(search.toLowerCase())
+        d.name.toLowerCase().includes(term) ||
+        d.description.toLowerCase().includes(term)
       );
     }
 
@@ -125,16 +145,10 @@ export default function MenuPage() {
     }
 
     return dishes;
-  }, [search, category, vegOnly, sortBy]);
+  }, [search, category, vegOnly, sortBy, savedOnly, favorites]);
 
   const toggleFavorite = (id: string) => {
-    setFavorites((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter(favId => favId !== id);
-      } else {
-        return [...prev, id];
-      }
-    });
+    setFavorites((previous) => toggleSaved(previous, id));
   };
 
   const getSpiceIcon = (level: string) => {
@@ -316,11 +330,22 @@ export default function MenuPage() {
               </Select>
             </FormControl>
           </Stack>
+          <Box sx={{ mt: 2 }}>
+            <Button size="small" variant={savedOnly ? "contained" : "outlined"} aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}>
+              {hi ? "इस डिवाइस पर सहेजे व्यंजन" : "Saved on this device"} ({favorites.length})
+            </Button>
+          </Box>
         </Card>
       </Container>
 
       {/* Dishes Grid */}
       <Container maxWidth="lg" sx={{ mt: 6 }}>
+        {!filteredDishes.length && (
+          <Box role="status" sx={{ textAlign: "center", py: 5 }}>
+            <Typography>{hi ? "कोई व्यंजन नहीं मिला।" : "No dishes match these filters."}</Typography>
+            <Button onClick={() => { setSearch(""); setCategory("All"); setVegOnly(null); setSavedOnly(false); }}>{hi ? "फ़िल्टर हटाएँ" : "Reset filters"}</Button>
+          </Box>
+        )}
         <AnimatePresence mode="wait">
           <Grid container spacing={3}>
             {filteredDishes.map((dish, index) => (
@@ -380,6 +405,9 @@ export default function MenuPage() {
 
                     {/* Favorite */}
                     <IconButton
+                      disabled={!savedReady}
+                      aria-label={`${favorites.includes(dish.id) ? (hi ? "हटाएँ" : "Unsave") : (hi ? "सहेजें" : "Save")} ${dish.name}`}
+                      aria-pressed={favorites.includes(dish.id)}
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleFavorite(dish.id);

@@ -262,16 +262,15 @@ export default function CartPage() {
                       </Box>
                       <IconButton
                         aria-label={`Reduce ${item.name}`}
-                        disabled={!item.lineId}
-                        onClick={() => item.lineId && updateQuantity(item.lineId, item.qty - 1)}
+                        onClick={() => updateQuantity(item.lineId ?? item.id, item.qty - 1).catch((error) => setError(error.message))}
                       >
                         <Remove />
                       </IconButton>
                       <Typography>{item.qty}</Typography>
                       <IconButton
                         aria-label={`Add another ${item.name}`}
-                        disabled={!item.lineId}
-                        onClick={() => item.lineId && updateQuantity(item.lineId, item.qty + 1)}
+                        disabled={!item.lineId && item.qty >= 20}
+                        onClick={() => updateQuantity(item.lineId ?? item.id, item.qty + 1).catch((error) => setError(error.message))}
                       >
                         <Add />
                       </IconButton>

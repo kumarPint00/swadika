@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale } from "@/context/LocaleContext";
 import { menuData } from "@/lib/menuData";
 import styles from "./page.module.css";
+import DeliveryCheck from "@/components/DeliveryCheck";
 
 const picks = [
   { id: "litti-chokha-meal", name: "Litti Chokha", hindi: "लिट्टी चोखा", image: "/littichhokhameal.png", note: "Roasted, smoky, unmistakably Bihari.", noteHi: "भुना हुआ, धुएँदार, बिल्कुल बिहारी।" },
@@ -33,6 +34,7 @@ export default function HomePage() {
         </figure>
       </section>
       <div className={styles.band}><span>{hi ? "बिहारी व्यंजन" : "Bihari cooking"}</span><span aria-hidden="true">✦</span><span>{hi ? "उत्तर भारतीय पसंद" : "North Indian favourites"}</span><span aria-hidden="true">✦</span><span>{hi ? "नोएडा और गाज़ियाबाद" : "Noida & Ghaziabad"}</span></div>
+      <DeliveryCheck />
       <section className={styles.collection} aria-labelledby="picks-title">
         <header className={styles.sectionHead}><div><p className={styles.kicker}>{hi ? "आज क्या खाएँ?" : "A place to start"}</p><h2 id="picks-title">{hi ? "रसोई की पसंद" : "Kitchen favourites"}</h2></div><Link className={styles.secondary} href="/menu">{hi ? "पूरा मेन्यू" : "See the full menu"} <span aria-hidden="true">↗</span></Link></header>
         <div className={styles.cards}>

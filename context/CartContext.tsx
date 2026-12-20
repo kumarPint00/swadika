@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { MAX_CART_QUANTITY, setGuestQuantity } from "@/lib/domain/storefront";
 import type { Cart as ServerCart } from "@/lib/types/commerce";
 
 export type CartItem = {
@@ -106,7 +107,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           return existing
             ? current.map((candidate) =>
                 candidate.id === item.id
-                  ? { ...candidate, qty: candidate.qty + item.qty }
+                  ? { ...candidate, qty: Math.min(MAX_CART_QUANTITY, candidate.qty + item.qty) }
                   : candidate,
               )
             : [...current, item];
@@ -139,9 +140,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const updateQuantity = useCallback(
     async (lineId: string, quantity: number) => {
-      await mutate({ action: "update", lineId, quantity });
+      if (!isAuthenticated) {
+        setGuestItems((items) => setGuestQuantity(items, lineId, quantity));
+        return;
+      }
+      await mutate(quantity <= 0 ? { action: "remove", lineId } : { action: "update", lineId, quantity });
     },
-    [mutate],
+    [isAuthenticated, mutate],
   );
 
   const applyPromo = useCallback(

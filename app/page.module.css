@@ -43,3 +43,13 @@
  .dishCopy { align-content:center; }
  .band { font-size:.57rem; }
 }
+.delivery { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:1rem 3rem; padding:2rem max(5vw,1.1rem); border-block:1px solid var(--sw-line); background:var(--sw-surface); }
+.delivery h2 { font: 500 clamp(1.7rem,3vw,2.6rem)/1.1 var(--sw-display); margin:.3rem 0; }
+.delivery label { display:block; font-size:.85rem; font-weight:750; }
+.pinControls { display:flex; flex-wrap:wrap; gap:.5rem; margin:.4rem 0; }
+.pinControls input { font:inherit; color:var(--sw-ink); background:var(--sw-paper); padding:.45rem .7rem; border:1px solid var(--sw-line); border-radius:4px; width:9rem; min-height:44px; }
+.pinControls button { font:inherit; font-weight:750; border:none; cursor:pointer; }
+.pinControls button:disabled { opacity:.75; cursor:wait; }
+.pinResult { min-height:1.5em; color:var(--sw-muted); font-size:.88rem; }
+.pinResult[data-tone="error"] { color:var(--sw-accent); }
+@media(max-width:650px) { .delivery { grid-template-columns:1fr; } }
